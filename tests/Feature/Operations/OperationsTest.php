@@ -249,7 +249,7 @@ it('keeps the super-admin role when a super-admin edits a super-admin', function
 it('saves store settings and formats money in the base currency', function () {
     $this->actingAs(staffUser('admin'));
 
-    $this->put(route('admin.settings.update', 'store'), ['products_per_page' => 24, 'min_order_total' => '12.5', 'guest_checkout' => true])
+    $this->put(route('admin.settings.update', 'store'), ['products_per_page' => 24, 'min_order_total' => '12.5', 'guest_checkout' => true, 'order_prefix' => 'SLK'])
         ->assertSessionHasNoErrors();
 
     $settings = app(StoreSettings::class)->refresh();
@@ -296,7 +296,7 @@ it('serves every public page', function () {
 
     foreach ([
         route('storefront.home'), route('storefront.shop'), route('storefront.shop', ['q' => 'منتج', 'sort' => 'price_asc', 'sale' => 1]),
-        route('storefront.category', ['slug' => $category->slug]), route('storefront.brands'),
+        route('storefront.category', ['slug' => $category->slug]),
         route('storefront.contact'), route('storefront.about'), route('storefront.product', ['slug' => $product->slug]),
         route('storefront.cart'), route('login'), route('register'), route('password.request'),
         '/robots.txt', '/sitemap.xml', '/sitemaps/ar-products.xml', '/sitemaps/en-categories.xml', '/sitemaps/he-pages.xml',

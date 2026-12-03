@@ -61,7 +61,8 @@ class BuildOrderLines
         return $lines;
     }
 
-    public static function generateNumber(string $prefix = 'OV'): string
+    /** @param  string  $prefix  web orders pass StoreSettings::$order_prefix, POS orders "POS" */
+    public static function generateNumber(string $prefix): string
     {
         do {
             $number = $prefix.'-'.now()->format('ymd').'-'.Str::upper(Str::random(5));

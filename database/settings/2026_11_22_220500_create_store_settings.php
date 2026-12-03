@@ -6,9 +6,9 @@ return new class extends SettingsMigration
 {
     public function up(): void
     {
-        // Name and tagline from the Selk WordPress site (blogname / blogdescription); the Hebrew name is the
-        // spelling the site uses in its Hebrew WhatsApp message. en/he taglines are translations for the owner to review.
-        $this->migrator->add('general.site_name', ['ar' => 'سلك', 'en' => 'Selk', 'he' => 'סלק']);
+        // Name and tagline from the Selk WordPress site (blogname / blogdescription). CEO decision M4: the brand name
+        // stays "سلك" in Arabic in every locale. en/he taglines are translations for the owner to review.
+        $this->migrator->add('general.site_name', ['ar' => 'سلك', 'en' => 'سلك', 'he' => 'سلك']);
         $this->migrator->add('general.tagline', [
             'ar' => 'تحف فنية منسوجة يدوياً بالأسلاك',
             'en' => 'Handmade wire art',
@@ -34,13 +34,13 @@ return new class extends SettingsMigration
 
         $this->migrator->add('seo.home_title', [
             'ar' => 'سلك | تحف فنية منسوجة يدوياً بالأسلاك',
-            'en' => 'Selk | Handmade wire art',
-            'he' => 'סלק | יצירות אמנות בעבודת יד מחוטי מתכת',
+            'en' => 'سلك | Handmade wire art',
+            'he' => 'سلك | יצירות אמנות בעבודת יד מחוטי מתכת',
         ]);
         $this->migrator->add('seo.home_description', [
             'ar' => 'سلك: تحف فنية تُشكَّل يدوياً بالأسلاك وتصاميم حسب الطلب، ومستلزمات تشكيل الورود من أسلاك وبرية وشبر وأدوات مساعدة.',
-            'en' => 'Selk: wire art shaped by hand, custom designs, and flower-making supplies: chenille wire, ribbons and tools.',
-            'he' => 'סלק: יצירות מחוטי מתכת בעבודת יד, עיצובים בהזמנה אישית וציוד להכנת פרחים: חוטי שניל, סרטים וכלים.',
+            'en' => 'سلك: wire art shaped by hand, custom designs, and flower-making supplies: chenille wire, ribbons and tools.',
+            'he' => 'سلك: יצירות מחוטי מתכת בעבודת יד, עיצובים בהזמנה אישית וציוד להכנת פרחים: חוטי שניל, סרטים וכלים.',
         ]);
         $this->migrator->add('seo.og_image_path', null);
         $this->migrator->add('seo.allow_indexing', true);

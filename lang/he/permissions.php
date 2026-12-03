@@ -103,6 +103,7 @@ return [
         'settings_seo' => 'קידום אתרים',
         'settings_mail' => 'אימייל',
         'settings_invoice' => 'הגדרות חשבוניות',
+        'settings_pages' => 'דפים משפטיים',
         'pos_access' => 'שימוש בקופה',
         'pos_companies_create' => 'הוספת חברה מהקופה',
         'pos_companies_update' => 'עריכת פרטי חברה מהקופה',

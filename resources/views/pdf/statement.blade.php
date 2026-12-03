@@ -23,9 +23,9 @@
         <td style="width: 2%;"></td>
         <td style="width: 40%; vertical-align: top;">
             {{-- Balance due, the figure the reader looks for first. --}}
-            <table style="border: 1.5px solid {{ $owes ? '#9a4a24' : '#2f6b3b' }};">
+            <table style="border: 1.5px solid {{ $owes ? '#8E5522' : '#2E7D4F' }};">
                 <tr><td style="padding: 3mm 4mm 0; text-align: center;" class="label">{{ $owes ? __('invoices.balance_due') : __('invoices.balance') }}</td></tr>
-                <tr><td style="padding: 1mm 4mm 3.5mm; text-align: center; font-size: 17pt; font-weight: bold; color: {{ $owes ? '#9a4a24' : '#2f6b3b' }};" class="num">{{ $money($totals['balance']) }}</td></tr>
+                <tr><td style="padding: 1mm 4mm 3.5mm; text-align: center; font-size: 17pt; font-weight: bold; color: {{ $owes ? '#8E5522' : '#2E7D4F' }};" class="num">{{ $money($totals['balance']) }}</td></tr>
             </table>
         </td>
     </tr>

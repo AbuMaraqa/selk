@@ -314,4 +314,17 @@ return [
     'hero_image_help' => 'מוצגת בראש דף הבית. תמונה רוחבית ברורה, 1920×1280 פיקסלים או יותר (JPG, PNG או WebP, עד 10MB).',
     'hero_title' => 'כותרת ראשית',
     'hero_subtitle' => 'טקסט מתחת לכותרת',
+
+    // Settings → Pages (legal pages) and Store → order number prefix.
+    'pages' => 'דפים',
+    'legal_pages_help' => 'מדיניות החזרות, תנאים ופרטיות כפי שהם מוצגים בחנות. דף עברי ריק מציג את הגרסה בערבית.',
+    'legal_returns' => 'מדיניות החזרות והחלפות',
+    'legal_terms' => 'תנאים והגבלות',
+    'legal_privacy' => 'מדיניות פרטיות',
+    'page_title' => 'כותרת',
+    'page_body' => 'תוכן',
+    'page_updated_at' => 'עודכן לאחרונה',
+    'view_page' => 'צפייה בדף',
+    'order_prefix' => 'קידומת מספר הזמנה',
+    'order_prefix_help' => '2–6 אותיות לטיניות גדולות או ספרות, למשל SLK.',
 ];

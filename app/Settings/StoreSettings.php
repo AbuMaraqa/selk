@@ -19,6 +19,9 @@ class StoreSettings extends Settings
 
     public bool $guest_checkout;
 
+    /** Web order numbers start with this, e.g. "SLK" → SLK-261203-AB12C (POS orders use "POS"). */
+    public string $order_prefix;
+
     public static function group(): string
     {
         return 'store';

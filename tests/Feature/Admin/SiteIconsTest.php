@@ -8,7 +8,11 @@ use Illuminate\Support\Facades\Storage;
 beforeEach(fn () => Storage::fake('public'));
 
 it('generates the favicon set and links it from every page', function () {
-    expect(SiteIcons::generate())->toBeTrue();
+    $committed = md5_file(public_path('favicon.ico'));
+
+    expect(SiteIcons::generate())->toBeTrue()
+        ->and(md5_file(public_path('favicon.ico')))->toBe($committed) // the tracked file is never touched by tests
+        ->and(substr((string) file_get_contents(SiteIcons::rootFaviconPath()), 0, 4))->toBe("\x00\x00\x01\x00"); // ICO written to the configured path
 
     foreach (['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'] as $file) {
         Storage::disk('public')->assertExists(SiteIcons::DIR.'/'.$file);
@@ -27,7 +31,8 @@ it('serves a web app manifest with the home-screen icons', function () {
 
     $this->get(route('manifest'))->assertOk()
         ->assertHeader('Content-Type', 'application/manifest+json')
-        ->assertJsonPath('theme_color', '#2b1d17')
+        ->assertJsonPath('theme_color', '#2B2F38') // Selk ink
+        ->assertJsonPath('background_color', '#FFFFFF')
         ->assertJsonCount(2, 'icons');
 });
 

@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+     * Where App\Support\SiteIcons writes the root /favicon.ico copy (null = public/favicon.ico).
+     * The test suite points it at a temporary file so the committed favicon is never overwritten.
+     */
+    'root_favicon_path' => env('ROOT_FAVICON_PATH'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

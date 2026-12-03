@@ -4,6 +4,7 @@ namespace App\Http\Resources\Storefront;
 
 use App\Http\Resources\ImageResource;
 use App\Models\Category;
+use App\Support\ContentLocale;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,7 @@ class CategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'content_locale' => ContentLocale::of($this->resource),
             'url' => route('storefront.category', ['slug' => $this->slug]),
             'image' => $this->relationLoaded('media') && ($media = $this->getFirstMedia('image')) ? new ImageResource($media) : null,
             'products_count' => $this->whenCounted('products'),

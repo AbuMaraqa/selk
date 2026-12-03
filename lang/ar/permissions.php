@@ -103,6 +103,7 @@ return [
         'settings_seo' => 'محركات البحث',
         'settings_mail' => 'البريد الإلكتروني',
         'settings_invoice' => 'إعدادات الفواتير',
+        'settings_pages' => 'الصفحات القانونية',
         'pos_access' => 'استخدام نقطة البيع',
         'pos_companies_create' => 'إضافة شركة من نقطة البيع',
         'pos_companies_update' => 'تعديل بيانات شركة من نقطة البيع',

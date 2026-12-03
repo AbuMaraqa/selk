@@ -11,6 +11,7 @@ use App\Models\BrandTranslation;
 use App\Models\Category;
 use App\Models\CategoryTranslation;
 use App\Queries\CatalogQuery;
+use App\Support\ContentLocale;
 use App\Support\CurrencyContext;
 use App\Support\Money;
 use App\Support\Seo\SeoData;
@@ -131,6 +132,8 @@ class CatalogController extends Controller
 
     public function brands(): Response
     {
+        abort_unless(Brand::anyListed(), 404);
+
         return Inertia::render('Storefront/Brands/Index', [
             'brands' => Brand::query()->active()->with(['translations', 'media'])
                 ->withCount(['products' => fn ($q) => $q->published()])
@@ -230,6 +233,7 @@ class CatalogController extends Controller
                 ->map(fn (Category $c) => [
                     'id' => $c->id,
                     'name' => $c->name,
+                    'content_locale' => ContentLocale::of($c),
                     'url' => route('storefront.category', ['slug' => $c->slug]),
                     'count' => $c->products_count,
                     'image' => ($media = $c->getFirstMedia('image')) ? new ImageResource($media) : null,

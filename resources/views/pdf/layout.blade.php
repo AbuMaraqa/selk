@@ -7,7 +7,8 @@
     OrderDocuments::business(): $businessName, $registration, $address, $phone, $email, $logo, $footer.
 --}}
 @php
-    $ink = '#2b211c'; $muted = '#7d6e64'; $accent = '#9a4a24'; $gold = '#c9a24d'; $line = '#e8ddd3'; $soft = '#faf6f2';
+    // Selk tokens (design-spec §2.2): ink, muted, copper text, copper rule, line, ground-soft.
+    $ink = '#2B2F38'; $muted = '#5D6167'; $accent = '#8E5522'; $gold = '#B87333'; $line = '#E5E0D8'; $soft = '#FAF7F2';
     $start = $dir === 'rtl' ? 'right' : 'left';
     $end = $dir === 'rtl' ? 'left' : 'right';
 @endphp
@@ -27,7 +28,7 @@
     td.card-body { padding: 2.5mm 3mm; vertical-align: top; }
     .grid th { background: {{ $ink }}; color: #fff; font-size: 8pt; font-weight: bold; padding: 2.4mm 2mm; }
     .grid td { padding: 2.2mm 2mm; border-bottom: 1px solid {{ $line }}; vertical-align: top; }
-    .grid tr.alt td { background: #fcfaf8; }
+    .grid tr.alt td { background: #FAF7F2; }
     .strip td { border: 1px solid {{ $line }}; padding: 1.8mm 2.5mm; }
     .total-row td { background: {{ $ink }}; color: #fff; font-weight: bold; padding: 2.6mm 3mm; }
     .sign { border-top: 1px solid {{ $ink }}; padding-top: 1.5mm; text-align: center; color: {{ $muted }}; font-size: 8pt; }

@@ -3,6 +3,7 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import FontSettingsFields from '@/Components/Admin/Settings/FontSettingsFields.vue';
 import HomeSettingsFields from '@/Components/Admin/Settings/HomeSettingsFields.vue';
+import LegalPagesFields from '@/Components/Admin/Settings/LegalPagesFields.vue';
 import LocationsEditor from '@/Components/Admin/Settings/LocationsEditor.vue';
 import MailSettingsFields from '@/Components/Admin/Settings/MailSettingsFields.vue';
 import MailTestCard from '@/Components/Admin/Settings/MailTestCard.vue';
@@ -19,7 +20,7 @@ import { useTrans } from '@/Composables/useTrans';
 import type { SharedProps } from '@/types';
 
 type Localized = Record<string, string>;
-const props = defineProps<{ group: 'general' | 'home' | 'contact' | 'store' | 'seo' | 'mail' | 'invoice'; groups: string[]; values: Record<string, any>; locales: string[] }>();
+const props = defineProps<{ group: 'general' | 'home' | 'contact' | 'store' | 'pages' | 'seo' | 'mail' | 'invoice'; groups: string[]; values: Record<string, any>; locales: string[] }>();
 const { t } = useTrans();
 
 /** File inputs are separate keys (logo/favicon/og_image); existing URLs are display-only. */
@@ -53,6 +54,17 @@ const initial: Record<string, any> = {
         locations: (props.values.locations ?? []).map((l: any) => ({ name: fill(l.name), address: fill(l.address), coordinates: l.coordinates ?? '' })),
     },
     store: { ...props.values },
+    pages: {
+        pages: Object.fromEntries(
+            Object.entries((props.values.pages ?? {}) as Record<string, { title: Localized; body: Localized }>).map(([key, page]) => [
+                key,
+                {
+                    title: Object.fromEntries((props.values.locales as string[]).map((l) => [l, page.title?.[l] ?? ''])),
+                    body: Object.fromEntries((props.values.locales as string[]).map((l) => [l, page.body?.[l] ?? ''])),
+                },
+            ]),
+        ),
+    },
     seo: {
         home_title: localized('home_title'),
         home_description: localized('home_description'),
@@ -195,9 +207,16 @@ const dirFor = (l: string) => (l === 'en' ? 'ltr' : 'rtl');
                         <div class="flex items-end">
                             <KtButton :href="route('admin.shipping-methods.index')" variant="ghost" icon="delivery">{{ t('admin.shipping_methods') }}</KtButton>
                         </div>
+                        <FormField id="order_prefix" :label="t('admin.order_prefix')" :help="t('admin.order_prefix_help')" error-key="order_prefix" required>
+                            <input id="order_prefix" v-model="form.order_prefix" class="kt-input uppercase" dir="ltr" maxlength="6" autocomplete="off" />
+                        </FormField>
                     </div>
                     <label class="flex items-center gap-3 text-sm"><input v-model="form.show_out_of_stock" type="checkbox" class="kt-switch" /> {{ t('admin.show_out_of_stock') }}</label>
                     <label class="flex items-center gap-3 text-sm"><input v-model="form.guest_checkout" type="checkbox" class="kt-switch" /> {{ t('admin.guest_checkout') }}</label>
+                </template>
+
+                <template v-else-if="group === 'pages'">
+                    <LegalPagesFields v-model="form.pages" :meta="values.pages" :locales="values.locales" />
                 </template>
 
                 <template v-else-if="group === 'mail'">

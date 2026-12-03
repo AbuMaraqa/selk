@@ -103,6 +103,7 @@ return [
         'settings_seo' => 'SEO',
         'settings_mail' => 'Email',
         'settings_invoice' => 'Invoice settings',
+        'settings_pages' => 'Legal pages',
         'pos_access' => 'Use the point of sale',
         'pos_companies_create' => 'Add a company from the POS',
         'pos_companies_update' => 'Edit company details from the POS',

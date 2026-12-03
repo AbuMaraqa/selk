@@ -5,8 +5,9 @@
 --}}
 @php
     /** @var \App\Models\Order $order */
-    $ink = '#2b211c'; $brand = '#9a4a24'; $gold = '#c9a24d'; $cream = '#f6f0ea'; $soft = '#fbf7f3';
-    $border = '#ece3db'; $muted = '#7a6f69'; $green = '#2f855a'; $red = '#c53030';
+    // Selk tokens (design-spec §2.2): ink, copper text, copper fill (white text 4.8:1), copper rule, ground, line, muted.
+    $ink = '#2B2F38'; $brand = '#8E5522'; $brandFill = '#A3622B'; $gold = '#B87333'; $cream = '#F4F1EA'; $soft = '#FAF7F2';
+    $border = '#E5E0D8'; $muted = '#5D6167'; $green = '#2E7D4F'; $red = '#B42318';
     $start = $dir === 'rtl' ? 'right' : 'left';
     $end = $dir === 'rtl' ? 'left' : 'right';
     $font = "Tahoma, 'Segoe UI', Arial, sans-serif";
@@ -51,8 +52,8 @@
             <div style="height:3px;width:56px;background:{{ $gold }};border-radius:3px;margin:18px auto 16px;font-size:0;line-height:0;">&nbsp;</div>
             <h1 style="margin:0;font-size:24px;line-height:1.35;color:#ffffff;font-weight:bold;">{{ $t("heading_{$kind}", ['number' => $order->number]) }}</h1>
             <p style="margin:12px 0 0;">
-                <span style="display:inline-block;margin:3px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.12);color:#f3e6d6;font-size:13px;" dir="ltr">#{{ $order->number }}</span>
-                <span style="display:inline-block;margin:3px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.12);color:#f3e6d6;font-size:13px;">{{ $order->placed_at->locale($mailLocale)->translatedFormat('j F Y') }}</span>
+                <span style="display:inline-block;margin:3px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.12);color:#E8E4DC;font-size:13px;" dir="ltr">#{{ $order->number }}</span>
+                <span style="display:inline-block;margin:3px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.12);color:#E8E4DC;font-size:13px;">{{ $order->placed_at->locale($mailLocale)->translatedFormat('j F Y') }}</span>
             </p>
         </td>
     </tr>
@@ -61,7 +62,7 @@
     <tr>
         <td style="background:#ffffff;border:1px solid {{ $border }};border-top:0;padding:28px 30px 8px;text-align:{{ $start }};">
             <p style="margin:0 0 8px;font-size:17px;font-weight:bold;">{{ $isStore ? $t('hello_store') : $t('hello', ['name' => $order->customer_name]) }}</p>
-            <p style="margin:0;font-size:15px;line-height:1.75;color:#4a3f38;">{{ $t("intro_{$kind}", ['name' => $order->customer_name, 'number' => $order->number]) }}</p>
+            <p style="margin:0;font-size:15px;line-height:1.75;color:#4A4E57;">{{ $t("intro_{$kind}", ['name' => $order->customer_name, 'number' => $order->number]) }}</p>
 
             {{-- Status: tracker for customers, banner when cancelled --}}
             @if (! $isStore)
@@ -79,7 +80,7 @@
                                     @foreach ($flow as $i => $step)
                                         @php $done = $reached !== false && $i <= $reached; $current = $reached === $i; @endphp
                                         <td width="25%" align="center" style="vertical-align:top;">
-                                            <div style="width:30px;height:30px;line-height:30px;margin:0 auto;border-radius:50%;font-size:14px;font-weight:bold;text-align:center;{{ $done ? "background:{$green};color:#ffffff;" : "background:#ffffff;color:#b8aca4;border:2px solid #e2d8cf;line-height:26px;" }}{{ $current ? 'box-shadow:0 0 0 4px #d7efe1;' : '' }}">{{ $done ? '✓' : $i + 1 }}</div>
+                                            <div style="width:30px;height:30px;line-height:30px;margin:0 auto;border-radius:50%;font-size:14px;font-weight:bold;text-align:center;{{ $done ? "background:{$green};color:#ffffff;" : "background:#ffffff;color:#9A978F;border:2px solid #D9D2C6;line-height:26px;" }}{{ $current ? 'box-shadow:0 0 0 4px #d7efe1;' : '' }}">{{ $done ? '✓' : $i + 1 }}</div>
                                             <div style="margin-top:7px;font-size:12px;line-height:1.35;{{ $done ? "color:{$ink};font-weight:bold;" : "color:{$muted};" }}">{{ __("orders.status_{$step->value}", [], $mailLocale) }}</div>
                                         </td>
                                     @endforeach
@@ -172,7 +173,7 @@
                             <div style="font-size:12px;font-weight:bold;color:{{ $brand }};margin-bottom:4px;">{{ $t('delivery_details') }}</div>
                             <div style="font-weight:bold;">{{ $order->customer_name }}</div>
                             @if ($order->shipping_city || $order->shipping_address)
-                                <div style="color:#4a3f38;">{{ collect([$order->shipping_city, $order->shipping_address])->filter()->implode('، ') }}</div>
+                                <div style="color:#4A4E57;">{{ collect([$order->shipping_city, $order->shipping_address])->filter()->implode('، ') }}</div>
                             @endif
                             @if ($order->customer_phone)<div dir="ltr" style="text-align:{{ $start }};">{{ $order->customer_phone }}</div>@endif
                             @if ($order->customer_email)
@@ -195,7 +196,7 @@
 
             {{-- Main action --}}
             <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:18px auto 6px;">
-                <tr><td style="border-radius:12px;background:{{ $brand }};">
+                <tr><td style="border-radius:12px;background:{{ $brandFill }};">
                     <a href="{{ $cta[1] }}" style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:12px;">{{ $cta[0] }}</a>
                 </td></tr>
             </table>
@@ -203,7 +204,7 @@
             {{-- Help (customers) --}}
             @if (! $isStore && ($whatsapp || $phone))
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;border-top:1px solid {{ $border }};">
-                    <tr><td style="padding:18px 0 4px;text-align:center;font-size:14px;color:#4a3f38;">
+                    <tr><td style="padding:18px 0 4px;text-align:center;font-size:14px;color:#4A4E57;">
                         {{ $t('need_help') }}
                         <div style="margin-top:12px;">
                             @if ($whatsapp)

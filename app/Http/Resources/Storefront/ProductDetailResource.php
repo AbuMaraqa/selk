@@ -7,6 +7,7 @@ use App\Models\AttributeTerm;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductVariant;
+use App\Support\ContentLocale;
 use App\Support\CurrencyContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -29,12 +30,15 @@ class ProductDetailResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            // Language of name/descriptions actually shown ("ar" on /he when Hebrew is missing): lang attribute.
+            'content_locale' => ContentLocale::of($this->resource),
             'short_description' => $this->short_description,
             'description' => $this->description, // sanitized on write (App\Support\RichText)
             'is_variable' => $this->isVariable(),
             'brand' => $this->brand ? ['name' => $this->brand->name] : null,
             'category' => $category ? [
                 'name' => $category->name,
+                'content_locale' => ContentLocale::of($category),
                 'url' => route('storefront.category', ['slug' => $category->slug]),
             ] : null,
             'images' => ImageResource::collection($this->getMedia('gallery')),

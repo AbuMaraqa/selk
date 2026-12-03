@@ -5,6 +5,7 @@ namespace App\Http\Resources\Storefront;
 use App\Http\Resources\ImageResource;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\ContentLocale;
 use App\Support\CurrencyContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -31,6 +32,8 @@ class ProductCardResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            // Language of name/description actually shown ("ar" on /he when Hebrew is missing): lang attribute.
+            'content_locale' => ContentLocale::of($this->resource),
             'url' => route('storefront.product', ['slug' => $this->slug]),
             'image' => $image ? new ImageResource($image) : null,
             'is_variable' => $this->isVariable(),

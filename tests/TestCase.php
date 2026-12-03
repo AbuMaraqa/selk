@@ -9,6 +9,14 @@ use Mcamara\LaravelLocalization\LaravelLocalization as Localization;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // SiteIcons also copies favicon.ico to public/: keep the committed file out of the test run.
+        config(['app.root_favicon_path' => sys_get_temp_dir().DIRECTORY_SEPARATOR.'selk-test-favicon-'.getmypid().'.ico']);
+    }
+
     /**
      * mcamara/laravel-localization registers the locale prefix from the *boot* request URL.
      * Tests boot once at "/", so to exercise /en or /he routes we re-register the routes

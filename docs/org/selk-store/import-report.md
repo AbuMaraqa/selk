@@ -162,3 +162,37 @@ Run on the final code (2026-12-03):
 - `npx vue-tsc --noEmit`: exit 0 (no Vue files changed).
 
 Local environment: `.env` gained `WOO_UPLOADS_PATH` pointing at the uploads copy. Without it, seeded images would be fetched from the live site. `public/favicon.ico` was regenerated from the Selk site icon by `SiteIcons`.
+
+## 11. Fix round (2026-12-03, after QA and the design audit)
+
+Input: `qa-report.md` (D1–D8, T1, R2), `design-audit.md` (m13), and `decisions.md` (CEO M4 plus the coordinator defaults). Frontend/storefront Vue, CSS and storefront lang files were not touched; the frontend engineer works on them in parallel.
+
+| Item | Change | Test |
+|---|---|---|
+| **D1** order numbers | `BuildOrderLines::generateNumber(string $prefix)` no longer defaults to `'OV'`. Web orders use `StoreSettings::$order_prefix`, set by settings migration `2026_12_03_100000_add_order_prefix_to_store_settings` with default **SLK**. Admin → Settings → Store has a new field, validated as `^[A-Z0-9]{2,6}$` and not `POS`. POS orders keep `POS-`. | `LegalPagesAndOrderPrefixTest`: SLK format; admin edits, validates and is used by new orders. `OperationsTest` store payload now sends `order_prefix`. |
+| **D2** legal pages | New settings group **`pages`** (Admin → Settings → Pages), behind a new permission `settings.pages`. Admin and super-admin get it via `Permissions::all()`, content-manager is added, and deploys get it through the existing permission-sync migration / `permissions:sync`. The form (`LegalPagesFields.vue`, reusing `FormField` and `RichTextEditor`) edits title + rich body per public locale (ar, he). Bodies go through `RichText::clean`, and `updated_at` is bumped when content changes. Seeded content: "[رقم الواتساب]" and "[رقم الهاتف]" became the store's published number +972598355419 (WhatsApp/tel links, from the contact settings). The e-mail placeholders became the WhatsApp channel, and the jurisdiction clause was removed ("أي نزاع يتعلق بهذه الشروط يُحلّ ودياً قدر الإمكان."). | Content has no `[…]` placeholders; content-manager can edit (sanitized, he served on /he); Arabic title required; order-manager gets 403. |
+| **D3** favicon in tests | `SiteIcons` writes the root `/favicon.ico` copy to `config('app.root_favicon_path')` (env `ROOT_FAVICON_PATH`, default `public/favicon.ico`). `Tests\TestCase::setUp` points it at a temp file. | `SiteIconsTest` asserts the md5 of the committed `public/favicon.ico` is unchanged and the ICO went to the configured path. After the full suite, `git status public/` was clean (md5 `1202f249acc0d887bd6e1316a801ab5e`). |
+| **D4** manifest/monogram | Manifest `theme_color` **#2B2F38** (ink), `background_color` **#FFFFFF**. Fallback monogram: copper **#A3622B** initial on ink, using DejaVu Sans Bold, which also covers the Arabic "س" since the brand name is now Arabic in every locale. | `SiteIconsTest` manifest assertions updated. |
+| **D5** mail/PDF colours | `mail/order.blade.php`, `mail/trader-approved.blade.php`, `pdf/layout.blade.php` and `pdf/statement.blade.php` now use the Selk tokens: ink #2B2F38, copper text #8E5522, copper fill #A3622B (CTA), rule #B87333, ground #F4F1EA, ground-soft #FAF7F2, line #E5E0D8, muted #5D6167, success #2E7D4F, danger #B42318. No Ovalete hex is left in `resources/views`. | Rendered via the existing mail/invoice tests (full suite green). Not inspected visually. |
+| **D6** malformed UTF-8 | New web middleware `RejectMalformedUtf8` runs after the session starts and before controllers, on every non-GET request. Any non-UTF-8 string field becomes a validation error (`validation.encoding`): **422** for JSON clients, redirect-back-with-errors for forms. It applies to all forms, not only checkout. | `SelkStorefrontFixesTest`: cp1256 `customer_name` → 422 + `customer_name` error, form post → session error, 0 orders. |
+| **D7** brands | `Brand::anyListed()` checks for an active brand with a published product. Without one, `/brands` returns 404, the `*-brands.xml` sitemaps leave the index, and `/brands` leaves the pages sitemap. Everything returns automatically once the owner adds a brand. | 404 + sitemaps without brands; 200 + `ar-brands.xml` with one. `OperationsTest` smoke list no longer includes `/brands`; `StoreVisitsTest` uses `/ar/about` instead of `/ar/brands`. |
+| **D8** analytics labels | `StoreVisits::title()` maps `storefront.returns/terms/privacy` to `admin.legal_*`. | Report names about/returns/terms/privacy; no raw paths. |
+| **T1** | Tests for the facet category image (and its `content_locale`) and for the about-page label key. | `SelkStorefrontFixesTest`. |
+| **m13** fallback signal | New prop **`content_locale`** (via `App\Support\ContentLocale::of()`): the locale of the text actually shown, e.g. `"ar"` on /he when no Hebrew translation exists. It is on `ProductCardResource`, `ProductDetailResource` (product and its `category` chip), `CategoryResource`, and the shop's `facets.categories[]`. | Arabic-only product → `ar` on /he; Hebrew-translated product → `he`. |
+| **M4** brand name | Settings migration: `site_name` = **سلك** for ar/en/he. SEO home title/description start with "سلك" in every locale ("Selk"/"סלק" removed). The `lang/he/*.php` brand strings belong to the frontend engineer, whose working tree already has them. | `SelkPagesTest` (site name). |
+
+Admin lang keys added: `admin.pages`, `legal_pages_help`, `legal_returns|terms|privacy`, `page_title`, `page_body`, `page_updated_at`, `view_page`, `order_prefix`, `order_prefix_help`, and `permissions.items.settings_pages`, in ar/en/he. Only these lines were staged; the frontend engineer's uncommitted edits in the same files were left alone.
+
+### Local DB re-seeded (removes the 2 QA orders)
+Steps: cleared the git-ignored media folders under `storage/app/public`, then ran `php artisan migrate:fresh --seed --force`, `queue:work --stop-when-empty`, `woo:import-home-assets <uploads>` and `wp:verify-dump <sqlite> <uploads>`.
+- Seeder output: `Catalog: 2 attributes, 10 categories, 51 products seeded; 168 images queued.` and `Super admin: admin@selk.test / 123456789` (local dev password).
+- Branding: `INFO Imported: hero (2 sizes), logo, site icon; site icons regenerated.`
+- State: `{"jobs":0,"failed":0,"media":168,"orders":0,"prefix":"SLK","site":{"ar":"سلك","en":"سلك","he":"سلك"}}`.
+- `wp:verify-dump`: every row OK (same table as §3.2), ending `INFO Dump and database match.`, exit 0.
+
+### Gates (fix round, run right before the commit)
+- `php artisan test --parallel`: **292 passed (2113 assertions)**, 35.32 s. New tests: `tests/Feature/Admin/LegalPagesAndOrderPrefixTest.php` (6) and `tests/Feature/Storefront/SelkStorefrontFixesTest.php` (6).
+- `git status public/` was empty before and after the suite (D3).
+- `vendor/bin/pint --test`: passed.
+- `vendor/bin/phpstan analyse`: `[OK] No errors`.
+- `npx vue-tsc --noEmit`: exit 0. Note: this ran on the shared working tree, which includes the frontend engineer's uncommitted Vue changes.

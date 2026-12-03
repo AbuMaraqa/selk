@@ -314,4 +314,17 @@ return [
     'hero_image_help' => 'تظهر في أعلى الصفحة الرئيسية. صورة أفقية واضحة، 1920×1280 بكسل أو أكبر (JPG أو PNG أو WebP، حتى 10 ميغابايت).',
     'hero_title' => 'العنوان الرئيسي',
     'hero_subtitle' => 'النص تحت العنوان',
+
+    // Settings → Pages (legal pages) and Store → order number prefix.
+    'pages' => 'الصفحات',
+    'legal_pages_help' => 'سياسة الإرجاع والشروط والخصوصية كما تظهر في المتجر. إذا تُركت الصفحة العبرية فارغة تُعرض العربية.',
+    'legal_returns' => 'سياسة الإرجاع والاستبدال',
+    'legal_terms' => 'الشروط والأحكام',
+    'legal_privacy' => 'سياسة الخصوصية',
+    'page_title' => 'العنوان',
+    'page_body' => 'المحتوى',
+    'page_updated_at' => 'آخر تحديث',
+    'view_page' => 'عرض الصفحة',
+    'order_prefix' => 'بادئة رقم الطلب',
+    'order_prefix_help' => 'من 2 إلى 6 أحرف لاتينية كبيرة أو أرقام، مثل SLK.',
 ];

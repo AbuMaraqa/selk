@@ -93,7 +93,7 @@ class PlaceOrder
                 'shipping_address' => $needsAddress ? ($customer['shipping_address'] ?? null) : null,
                 'shipping_method_id' => $method->id,
                 'shipping_method_name' => $method->name,
-                'number' => BuildOrderLines::generateNumber(),
+                'number' => BuildOrderLines::generateNumber($this->settings->order_prefix),
                 'user_id' => $userId,
                 'status' => OrderStatus::Pending,
                 'channel' => OrderChannel::Web,

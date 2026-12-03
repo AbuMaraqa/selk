@@ -4,9 +4,11 @@ use Spatie\LaravelSettings\Migrations\SettingsMigration;
 
 /**
  * Returns / terms / privacy pages, imported from the Selk WordPress site (pages "returns", "terms",
- * "privacy-policy"; WordPress post_modified as updated_at). The site's note to the owner ("replace the text in
- * square brackets, then delete this note") was removed; the bracketed placeholders remain for the owner to fill in.
- * Arabic only in the source: he/en fall back to Arabic. The body is sanitized again when rendered (RichText).
+ * "privacy-policy"; WordPress post_modified as updated_at). Template leftovers were resolved:
+ * the note to the owner was removed; "[رقم الواتساب]" / "[رقم الهاتف]" became the store's published number
+ * (contact settings: +972598355419, phone and WhatsApp); the e-mail and legal-jurisdiction placeholders were
+ * dropped because the source publishes neither (the owner can add them in Admin → Settings → Pages).
+ * Arabic only in the source: he/en fall back to Arabic. The body is sanitized again on save and when rendered.
  */
 return new class extends SettingsMigration
 {
@@ -24,7 +26,7 @@ return new class extends SettingsMigration
 <h2>إذا وصلت القطعة تالفة</h2>
 <p>صوّر الطرد والقطعة وأرسل الصور خلال <strong>٤٨ ساعة</strong> من الاستلام. نستبدل القطعة أو نعيد المبلغ كاملاً مع قيمة الشحن — اختر ما يناسبك.</p>
 <h2>كيف تطلب الإرجاع</h2>
-<p>راسلنا على [بريدك الإلكتروني] أو [رقم الواتساب] واذكر رقم الطلب وسبب الإرجاع. نردّ عليك بخطوات الشحن العكسي.</p>
+<p>راسلنا على واتساب <a href="https://wa.me/972598355419">+972598355419</a> واذكر رقم الطلب وسبب الإرجاع. نردّ عليك بخطوات الشحن العكسي.</p>
 <h2>استرداد المبلغ</h2>
 <p>بعد وصول القطعة والتأكد من حالتها، نعيد المبلغ بنفس طريقة الدفع خلال <strong>٧ أيام عمل</strong>. تكلفة الشحن العكسي على المشتري إلا إذا كان السبب عيباً في المنتج أو خطأ منّا.</p>'],
             'updated_at' => '2026-09-05',
@@ -45,7 +47,7 @@ return new class extends SettingsMigration
 <h2>حدود المسؤولية</h2>
 <p>منتجاتنا قطع ديكور معدنية وليست لعباً. احفظها بعيداً عن متناول الأطفال الصغار، فبعض الأطراف قد تكون حادة. لا نتحمّل مسؤولية سوء الاستخدام أو التلف الناتج عن الثني أو الضغط بعد الاستلام.</p>
 <h2>القانون المطبّق</h2>
-<p>تخضع هذه الشروط لقوانين [الجهة القانونية التي تعمل ضمنها]، وأي نزاع يُحلّ ودياً قدر الإمكان.</p>'],
+<p>أي نزاع يتعلق بهذه الشروط يُحلّ ودياً قدر الإمكان.</p>'],
             'updated_at' => '2026-09-05',
         ]);
         $this->migrator->add('pages.privacy', [
@@ -63,9 +65,9 @@ return new class extends SettingsMigration
 <h2>مدة الاحتفاظ</h2>
 <p>نحتفظ بسجلات الطلبات للمدة التي يفرضها القانون المحلي للمحاسبة، ثم نحذفها. رسائل التواصل تُحذف بعد انتهاء الموضوع.</p>
 <h2>حقوقك</h2>
-<p>يحقّ لك أن تطلب نسخة من بياناتك، أو تصحيحها، أو حذفها. راسلنا على [بريدك الإلكتروني] ونردّ خلال مدة معقولة. لاحظ أن بعض السجلات المحاسبية لا يمكن حذفها قبل انتهاء المدة القانونية.</p>
+<p>يحقّ لك أن تطلب نسخة من بياناتك، أو تصحيحها، أو حذفها. راسلنا على واتساب <a href="https://wa.me/972598355419">+972598355419</a> ونردّ خلال مدة معقولة. لاحظ أن بعض السجلات المحاسبية لا يمكن حذفها قبل انتهاء المدة القانونية.</p>
 <h2>التواصل</h2>
-<p>لأي سؤال عن خصوصيتك: [بريدك الإلكتروني] — [رقم الهاتف].</p>'],
+<p>لأي سؤال عن خصوصيتك: <a href="tel:+972598355419">+972598355419</a> (هاتف وواتساب).</p>'],
             'updated_at' => '2026-09-05',
         ]);
     }

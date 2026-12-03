@@ -67,8 +67,10 @@ class SitemapBuilder
             'products' => $this->lastModified(Product::query()->published()),
         ];
 
+        $types = Brand::anyListed() ? self::TYPES : array_values(array_diff(self::TYPES, ['brands']));
+
         foreach (self::locales() as $locale) {
-            foreach (self::TYPES as $type) {
+            foreach ($types as $type) {
                 $tag = SitemapTag::create(route('sitemap.show', ['locale' => $locale, 'type' => $type]));
                 if ($lastmod[$type]) {
                     $tag->setLastModificationDate($lastmod[$type]);
@@ -110,6 +112,9 @@ class SitemapBuilder
         $pages = ['storefront.home' => 1.0, 'storefront.shop' => 0.8, 'storefront.categories' => 0.8, 'storefront.brands' => 0.6,
             'storefront.about' => 0.4, 'storefront.contact' => 0.4,
             'storefront.returns' => 0.2, 'storefront.terms' => 0.2, 'storefront.privacy' => 0.2];
+        if (! Brand::anyListed()) {
+            unset($pages['storefront.brands']); // the page 404s while there are no brands
+        }
 
         foreach ($pages as $route => $priority) {
             $localized = fn (string $l) => (string) LaravelLocalization::getLocalizedURL($l, route($route), [], false);

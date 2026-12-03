@@ -71,6 +71,15 @@ class Brand extends Model implements HasMedia, Sitemapable, TranslatableContract
         return $this->hasMany(Product::class);
     }
 
+    /**
+     * True when the storefront has something to show under /brands: an active brand with a published product.
+     * Without one the brands page and its sitemaps are hidden (Selk ships no brands; the code stays).
+     */
+    public static function anyListed(): bool
+    {
+        return static::query()->active()->whereHas('products', fn (Builder $q) => $q->published())->exists();
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);

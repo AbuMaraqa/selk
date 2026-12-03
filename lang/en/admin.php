@@ -314,4 +314,17 @@ return [
     'hero_image_help' => 'Shown at the top of the homepage. A clear landscape photo, 1920×1280 px or larger (JPG, PNG or WebP, up to 10 MB).',
     'hero_title' => 'Headline',
     'hero_subtitle' => 'Text under the headline',
+
+    // Settings → Pages (legal pages) and Store → order number prefix.
+    'pages' => 'Pages',
+    'legal_pages_help' => 'Returns, terms and privacy as shown in the store. An empty Hebrew page shows the Arabic one.',
+    'legal_returns' => 'Returns & exchanges',
+    'legal_terms' => 'Terms & conditions',
+    'legal_privacy' => 'Privacy policy',
+    'page_title' => 'Title',
+    'page_body' => 'Content',
+    'page_updated_at' => 'Last updated',
+    'view_page' => 'View page',
+    'order_prefix' => 'Order number prefix',
+    'order_prefix_help' => '2–6 capital Latin letters or digits, e.g. SLK.',
 ];

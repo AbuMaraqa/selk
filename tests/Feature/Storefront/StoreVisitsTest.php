@@ -45,10 +45,10 @@ it('still counts the visit when PHP puts argv/argc arrays into $_SERVER (registe
 
 it('treats clicks inside the store as navigation, not as a new source', function () {
     $this->withHeaders(['User-Agent' => CHROME, 'Referer' => url('/ar')])->get('/ar/categories')->assertOk();
-    $this->flushHeaders()->withHeaders(['User-Agent' => CHROME])->get('/ar/brands')->assertOk();
+    $this->flushHeaders()->withHeaders(['User-Agent' => CHROME])->get('/ar/about')->assertOk();
 
     expect(StoreVisit::query()->where('path', '/ar/categories')->value('channel'))->toBeNull()
-        ->and(StoreVisit::query()->where('path', '/ar/brands')->value('channel'))->toBe('Direct');
+        ->and(StoreVisit::query()->where('path', '/ar/about')->value('channel'))->toBe('Direct');
 });
 
 it('ignores bots, staff, prefetches, partial reloads, redirects and helper requests', function () {

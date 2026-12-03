@@ -8,12 +8,14 @@ use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\HomeSettings;
 use App\Settings\InvoiceSettings;
+use App\Settings\LegalPagesSettings;
 use App\Settings\MailSettings;
 use App\Settings\SeoSettings;
 use App\Settings\StoreSettings;
 use App\Support\ActivityLog;
 use App\Support\MailServer;
 use App\Support\Money;
+use App\Support\RichText;
 use App\Support\SiteFont;
 use App\Support\SiteIcons;
 use Closure;
@@ -34,7 +36,7 @@ use Throwable;
 /** One controller, the typed settings groups. Secrets never live here (they stay in .env). */
 class SettingsController extends Controller
 {
-    public const GROUPS = ['general', 'home', 'contact', 'store', 'seo', 'mail', 'invoice'];
+    public const GROUPS = ['general', 'home', 'contact', 'store', 'pages', 'seo', 'mail', 'invoice'];
 
     /** @var array<string, class-string<Settings>> */
     public const SETTINGS = [
@@ -45,7 +47,11 @@ class SettingsController extends Controller
         'seo' => SeoSettings::class,
         'mail' => MailSettings::class,
         'invoice' => InvoiceSettings::class,
+        'pages' => LegalPagesSettings::class,
     ];
+
+    /** Policy pages edited under Settings → Pages (LegalPagesSettings properties). */
+    public const LEGAL_PAGES = ['returns', 'terms', 'privacy'];
 
     public const SOCIAL_NETWORKS = ['facebook', 'instagram', 'snapchat', 'tiktok', 'telegram'];
 
@@ -76,6 +82,7 @@ class SettingsController extends Controller
             'seo' => $this->updateSeo($request, $settings),
             'mail' => $this->updateMail($request, $settings),
             'invoice' => $this->updateInvoice($request, $settings),
+            'pages' => $this->updatePages($request, $settings),
         };
 
         ActivityLog::settingsChanged($group, $before, $settings->toArray());
@@ -107,6 +114,7 @@ class SettingsController extends Controller
                 'products_per_page' => $s->products_per_page,
                 'show_out_of_stock' => $s->show_out_of_stock, 'guest_checkout' => $s->guest_checkout,
                 'min_order_total' => Money::toMajor($s->min_order_total),
+                'order_prefix' => $s->order_prefix,
             ] : [],
             'seo' => ($s = app(SeoSettings::class)) ? [
                 'home_title' => $s->home_title, 'home_description' => $s->home_description,
@@ -119,6 +127,7 @@ class SettingsController extends Controller
             ] : [],
             'mail' => $this->mailValues(app(MailSettings::class)),
             'invoice' => $this->invoiceValues(app(InvoiceSettings::class)),
+            'pages' => $this->pagesValues(app(LegalPagesSettings::class)),
         };
     }
 
@@ -370,18 +379,81 @@ class SettingsController extends Controller
 
     private function updateStore(Request $request, StoreSettings $settings): void
     {
+        if (is_string($request->input('order_prefix'))) {
+            $request->merge(['order_prefix' => mb_strtoupper(trim($request->input('order_prefix')))]);
+        }
+
         $data = $request->validate([
             'products_per_page' => ['required', 'integer', 'min:8', 'max:96'],
             'show_out_of_stock' => ['boolean'],
             'guest_checkout' => ['boolean'],
             'min_order_total' => ['nullable', 'numeric', 'min:0'],
-        ]);
+            // Latin capitals/digits only: it is part of URLs, e-mail subjects and invoices.
+            'order_prefix' => ['required', 'string', 'regex:/^[A-Z0-9]{2,6}$/', 'not_in:POS'],
+        ], [], ['order_prefix' => __('admin.order_prefix')]);
 
         $settings->products_per_page = (int) $data['products_per_page'];
         $settings->show_out_of_stock = (bool) ($data['show_out_of_stock'] ?? false);
         $settings->guest_checkout = (bool) ($data['guest_checkout'] ?? true);
         $settings->min_order_total = (int) Money::toMinor($data['min_order_total'] ?? 0);
+        $settings->order_prefix = $data['order_prefix'];
         $settings->save();
+    }
+
+    /** Title + HTML body per page and public locale (Arabic and Hebrew; Hebrew falls back to Arabic when empty). */
+    private function pagesValues(LegalPagesSettings $s): array
+    {
+        return [
+            'locales' => self::pageLocales(),
+            'pages' => collect(self::LEGAL_PAGES)->mapWithKeys(fn (string $key) => [$key => [
+                'title' => (array) ($s->{$key}['title'] ?? []),
+                'body' => (array) ($s->{$key}['body'] ?? []),
+                'updated_at' => $s->{$key}['updated_at'] ?? null,
+                'url' => route('storefront.'.$key),
+            ]])->all(),
+        ];
+    }
+
+    private function updatePages(Request $request, LegalPagesSettings $settings): void
+    {
+        $rules = [];
+        $names = [];
+        foreach (self::LEGAL_PAGES as $key) {
+            foreach (self::pageLocales() as $locale) {
+                $rules["pages.{$key}.title.{$locale}"] = [$locale === 'ar' ? 'required' : 'nullable', 'string', 'max:120'];
+                $rules["pages.{$key}.body.{$locale}"] = ['nullable', 'string', 'max:60000'];
+                $names["pages.{$key}.title.{$locale}"] = __("admin.legal_{$key}").' — '.__('admin.page_title')." ({$locale})";
+                $names["pages.{$key}.body.{$locale}"] = __("admin.legal_{$key}").' — '.__('admin.page_body')." ({$locale})";
+            }
+        }
+        $data = $request->validate($rules, [], $names);
+
+        foreach (self::LEGAL_PAGES as $key) {
+            $current = $settings->{$key};
+            $title = [];
+            $body = [];
+            foreach (self::pageLocales() as $locale) {
+                $title[$locale] = trim((string) ($data['pages'][$key]['title'][$locale] ?? ''));
+                // Rendered with v-html on the storefront: same allow-list as every rich text field.
+                $body[$locale] = (string) RichText::clean($data['pages'][$key]['body'][$locale] ?? null);
+            }
+            $title = array_filter($title);
+            $body = array_filter($body);
+            $changed = $title !== array_filter((array) ($current['title'] ?? [])) || $body !== array_filter((array) ($current['body'] ?? []));
+
+            $settings->{$key} = [
+                'title' => $title,
+                'body' => $body,
+                'updated_at' => $changed ? now()->toDateString() : ($current['updated_at'] ?? null),
+            ];
+        }
+        $settings->save();
+    }
+
+    /** @return list<string> */
+    private static function pageLocales(): array
+    {
+        return array_values(array_intersect((array) config('translatable.locales'), ['ar', 'he']));
     }
 
     private function invoiceValues(InvoiceSettings $s): array

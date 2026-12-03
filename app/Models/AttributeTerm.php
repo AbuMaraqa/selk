@@ -22,6 +22,7 @@ class AttributeTerm extends Model implements TranslatableContract
 
     protected $fillable = ['attribute_id', 'code', 'color_hex', 'sort_order'];
 
+    /** @return BelongsTo<Attribute, $this> */
     public function attribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class);

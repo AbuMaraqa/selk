@@ -7,28 +7,19 @@ return new class extends SettingsMigration
     public function up(): void
     {
         $this->migrator->add('home.hero_image', []);
+        // Hero title from the Selk WordPress homepage (Elementor page "Home"); en/he are translations for the owner to review.
         $this->migrator->add('home.hero_title', [
-            'ar' => 'كل مستلزمات الحلويات والمشروبات في مكان واحد',
-            'en' => 'All your pastry & beverage supplies in one place',
-            'he' => 'כל חומרי הגלם לקונדיטוריה ולמשקאות במקום אחד',
+            'ar' => 'تحف فنية منسوجة يدوياً بالأسلاك لتعكس ذوقك الفريد',
+            'en' => 'Handmade wire art that reflects your unique taste',
+            'he' => 'יצירות אמנות מחוטי מתכת בעבודת יד, שמשקפות את הטעם הייחודי שלך',
         ]);
-        $this->migrator->add('home.hero_subtitle', [
-            'ar' => 'شوكولاتة، حشوات، كريمات، قهوة وزينة من أشهر الماركات العالمية — بجودة مضمونة وتوصيل سريع.',
-            'en' => 'Chocolate, fillings, creams, coffee and decorations from leading global brands — guaranteed quality, fast delivery.',
-            'he' => 'שוקולד, מילויים, שמנות, קפה וקישוטים מהמותגים המובילים בעולם — איכות מובטחת ומשלוח מהיר.',
-        ]);
+        // His homepage has no subtitle under the hero title.
+        $this->migrator->add('home.hero_subtitle', ['ar' => '', 'en' => '', 'he' => '']);
         $this->migrator->add('home.brand_logos', []);
         $this->migrator->add('home.spotlight_images', []);
-        $this->migrator->add('home.spotlight_title', [
-            'ar' => 'قهوة عالمية لفنجانك المثالي',
-            'en' => 'World-class coffee for your perfect cup',
-            'he' => 'קפה עולמי לכוס המושלמת שלך',
-        ]);
-        $this->migrator->add('home.spotlight_text', [
-            'ar' => 'حبوب إسبريسو مختارة من أفضل المحامص العالمية، لتحضير قهوة احترافية في مقهاك أو منزلك.',
-            'en' => 'Selected espresso beans from top international roasters, for professional coffee at your café or home.',
-            'he' => 'פולי אספרסו נבחרים מבתי הקלייה המובילים בעולם, לקפה מקצועי בבית הקפה או בבית.',
-        ]);
+        // Category spotlight: not used by the Selk homepage (the custom-order band is UI copy).
+        $this->migrator->add('home.spotlight_title', ['ar' => '', 'en' => '', 'he' => '']);
+        $this->migrator->add('home.spotlight_text', ['ar' => '', 'en' => '', 'he' => '']);
         $this->migrator->add('home.spotlight_category_id', null);
     }
 };

@@ -36,7 +36,9 @@ return [
     ],
 
     'woocommerce' => [
-        'base_url' => env('WOO_BASE_URL', 'https://ovaletestore.com'),
+        'base_url' => env('WOO_BASE_URL', 'https://yazeed.maraqatech.com'),
+        // Local copy of the source wp-content/uploads folder: images are read from it instead of downloaded.
+        'uploads_path' => env('WOO_UPLOADS_PATH'),
         'consumer_key' => env('WOO_CONSUMER_KEY'),
         'consumer_secret' => env('WOO_CONSUMER_SECRET'),
         // wp-admin login, used only by `woo:export-orders` to read orders (never stored in code).

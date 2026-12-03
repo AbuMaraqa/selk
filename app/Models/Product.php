@@ -94,6 +94,7 @@ class Product extends Model implements HasMedia, Sitemapable, TranslatableContra
         return $this->belongsToMany(Category::class)->withPivot('is_primary');
     }
 
+    /** @return HasMany<ProductAttribute, $this> */
     public function productAttributes(): HasMany
     {
         return $this->hasMany(ProductAttribute::class)->orderBy('sort_order');

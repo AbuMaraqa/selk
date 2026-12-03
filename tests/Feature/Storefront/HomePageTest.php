@@ -1,34 +1,29 @@
 <?php
 
-use App\Models\Order;
-
-it('renders every homepage section', function () {
-    makeSimpleProduct(name: 'شوكولاتة');
-    makeSimpleProduct(name: 'كريمة', variant: ['regular_price' => 3000, 'sale_price' => 2500]);
+it('renders the homepage sections: hero, categories, new arrivals, offers, featured', function () {
+    makeSimpleProduct(name: 'سلك');
+    makeSimpleProduct(name: 'شبر', variant: ['regular_price' => 3000, 'sale_price' => 2500]);
 
     $this->get('/ar')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Storefront/Home/Index')
         ->has('hero.title')
-        ->has('brands')
         ->has('categories')
-        ->has('featured', 2)
+        ->has('newArrivals', 2)
         ->has('offers', 1)
-        ->where('bestSellers.is_sales_based', false));
+        ->has('featured', 0) // nothing flagged: the section stays empty (no top-up)
+        ->missing('brands')
+        ->missing('spotlight')
+        ->missing('bestSellers'));
 });
 
-it('labels best sellers from real order data only', function () {
-    $products = collect(range(1, 4))->map(fn ($i) => makeSimpleProduct(name: "منتج {$i}"));
-    $order = Order::query()->create([
-        'number' => 'OV-TEST', 'status' => 'completed', 'customer_name' => 'x', 'customer_phone' => '0599000000',
-        'shipping_city' => 'x', 'shipping_address' => 'x', 'currency' => 'ILS', 'subtotal' => 1, 'total' => 1, 'locale' => 'ar', 'placed_at' => now(),
-    ]);
-    $products->each(fn ($p, $i) => $order->items()->create([
-        'product_id' => $p->id, 'name' => 'x', 'unit_price' => 100, 'quantity' => 4 - $i, 'line_total' => 100,
-    ]));
+it('lists only products the owner flagged as featured', function () {
+    makeSimpleProduct(name: 'عادي');
+    $featured = makeSimpleProduct(name: 'مميز', overrides: ['is_featured' => true]);
 
     $this->get('/ar')->assertInertia(fn ($page) => $page
-        ->where('bestSellers.is_sales_based', true)
-        ->where('bestSellers.products.0.id', $products[0]->id));
+        ->has('featured', 1)
+        ->where('featured.0.id', $featured->id)
+        ->has('newArrivals', 2));
 });
 
 it('filters the catalog to products on sale', function () {

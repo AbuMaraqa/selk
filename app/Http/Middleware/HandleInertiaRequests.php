@@ -67,11 +67,14 @@ class HandleInertiaRequests extends Middleware
             'locale' => [
                 'current' => $locale,
                 'dir' => LaravelLocalization::getCurrentLocaleDirection(),
-                'available' => collect(LaravelLocalization::getSupportedLocales())->map(fn ($meta, $code) => [
-                    'code' => $code,
-                    'native' => $meta['native'],
-                    'url' => LaravelLocalization::getLocalizedURL($code, null, [], false),
-                ])->values(),
+                // Languages offered in the switcher: Admin → Settings "enabled locales" (other locales stay routable).
+                'available' => collect(LaravelLocalization::getSupportedLocales())
+                    ->filter(fn ($meta, $code) => $code === $locale || in_array($code, app(GeneralSettings::class)->enabled_locales, true))
+                    ->map(fn ($meta, $code) => [
+                        'code' => $code,
+                        'native' => $meta['native'],
+                        'url' => LaravelLocalization::getLocalizedURL($code, null, [], false),
+                    ])->values(),
             ],
 
             'site' => fn () => [

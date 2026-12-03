@@ -72,6 +72,7 @@ class ProductVariant extends Model implements HasMedia
         return $this->belongsTo(Product::class);
     }
 
+    /** @return BelongsToMany<AttributeTerm, $this> */
     public function terms(): BelongsToMany
     {
         return $this->belongsToMany(AttributeTerm::class, 'product_variant_term');

@@ -1,0 +1,646 @@
+[
+    {
+        "code": "color",
+        "display_type": "color",
+        "sort_order": 0,
+        "translations": {
+            "ar": {
+                "name": "اللون"
+            }
+        },
+        "terms": [
+            {
+                "code": "cream",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "كريمي"
+                    }
+                }
+            },
+            {
+                "code": "very-light-cream",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "كريمي فاتح جداً"
+                    }
+                }
+            },
+            {
+                "code": "light-grey",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "سكني فاتح"
+                    }
+                }
+            },
+            {
+                "code": "soft-yellow",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أصفر حلو"
+                    }
+                }
+            },
+            {
+                "code": "dark-yellow",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أصفر غامق"
+                    }
+                }
+            },
+            {
+                "code": "light-orange",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "برتقالي فاتح"
+                    }
+                }
+            },
+            {
+                "code": "medium-orange",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "برتقالي وسط"
+                    }
+                }
+            },
+            {
+                "code": "dark-orange",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "برتقالي غامق"
+                    }
+                }
+            },
+            {
+                "code": "apricot",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "بصلي"
+                    }
+                }
+            },
+            {
+                "code": "light-honey",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "عسلي فاتح"
+                    }
+                }
+            },
+            {
+                "code": "caramel",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "كرميدي"
+                    }
+                }
+            },
+            {
+                "code": "dark-brown",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "بني غامق"
+                    }
+                }
+            },
+            {
+                "code": "light-pink",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "وردي فاتح"
+                    }
+                }
+            },
+            {
+                "code": "dusty-pink",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "وردي مغبر"
+                    }
+                }
+            },
+            {
+                "code": "dark-fuchsia",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "فوشي غامق"
+                    }
+                }
+            },
+            {
+                "code": "pomegranate",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "رماني"
+                    }
+                }
+            },
+            {
+                "code": "berry",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "توتي"
+                    }
+                }
+            },
+            {
+                "code": "burgundy",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "خمري"
+                    }
+                }
+            },
+            {
+                "code": "maroon",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "عنابي"
+                    }
+                }
+            },
+            {
+                "code": "dusty-mauve",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أرجواني مغبر"
+                    }
+                }
+            },
+            {
+                "code": "light-lavender",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "بنفسجي فاتح"
+                    }
+                }
+            },
+            {
+                "code": "periwinkle",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "نهدي مزرق"
+                    }
+                }
+            },
+            {
+                "code": "bright-purple",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "بنفسجي زاهي"
+                    }
+                }
+            },
+            {
+                "code": "ice-blue",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أزرق بارد"
+                    }
+                }
+            },
+            {
+                "code": "indigo",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "نيلي"
+                    }
+                }
+            },
+            {
+                "code": "turquoise",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "فيروزي"
+                    }
+                }
+            },
+            {
+                "code": "teal",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "جنزاري"
+                    }
+                }
+            },
+            {
+                "code": "pale-green",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر باهت"
+                    }
+                }
+            },
+            {
+                "code": "pistachio-green",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر فستقي"
+                    }
+                }
+            },
+            {
+                "code": "grass-green",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر عشبي"
+                    }
+                }
+            },
+            {
+                "code": "dark-grass-green",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر عشبي غامق"
+                    }
+                }
+            },
+            {
+                "code": "forest-green",
+                "color_hex": null,
+                "sort_order": 0,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر غامق"
+                    }
+                }
+            },
+            {
+                "code": "white",
+                "color_hex": "#FFFFFF",
+                "sort_order": 1,
+                "translations": {
+                    "ar": {
+                        "name": "أبيض"
+                    }
+                }
+            },
+            {
+                "code": "ivory",
+                "color_hex": "#F2E9DC",
+                "sort_order": 2,
+                "translations": {
+                    "ar": {
+                        "name": "عاجي"
+                    }
+                }
+            },
+            {
+                "code": "beige",
+                "color_hex": "#E3D2B8",
+                "sort_order": 3,
+                "translations": {
+                    "ar": {
+                        "name": "بيج"
+                    }
+                }
+            },
+            {
+                "code": "grey",
+                "color_hex": "#9AA0A6",
+                "sort_order": 4,
+                "translations": {
+                    "ar": {
+                        "name": "رمادي"
+                    }
+                }
+            },
+            {
+                "code": "black",
+                "color_hex": "#1A1A1A",
+                "sort_order": 5,
+                "translations": {
+                    "ar": {
+                        "name": "أسود"
+                    }
+                }
+            },
+            {
+                "code": "red",
+                "color_hex": "#D7263D",
+                "sort_order": 6,
+                "translations": {
+                    "ar": {
+                        "name": "أحمر"
+                    }
+                }
+            },
+            {
+                "code": "dark-red",
+                "color_hex": "#8C1C2B",
+                "sort_order": 7,
+                "translations": {
+                    "ar": {
+                        "name": "أحمر داكن"
+                    }
+                }
+            },
+            {
+                "code": "pink",
+                "color_hex": "#F4A7C0",
+                "sort_order": 8,
+                "translations": {
+                    "ar": {
+                        "name": "وردي"
+                    }
+                }
+            },
+            {
+                "code": "fuchsia",
+                "color_hex": "#E5398A",
+                "sort_order": 9,
+                "translations": {
+                    "ar": {
+                        "name": "فوشيا"
+                    }
+                }
+            },
+            {
+                "code": "orange",
+                "color_hex": "#F5821F",
+                "sort_order": 10,
+                "translations": {
+                    "ar": {
+                        "name": "برتقالي"
+                    }
+                }
+            },
+            {
+                "code": "peach",
+                "color_hex": "#F9A03F",
+                "sort_order": 11,
+                "translations": {
+                    "ar": {
+                        "name": "خوخي"
+                    }
+                }
+            },
+            {
+                "code": "yellow",
+                "color_hex": "#F6D32D",
+                "sort_order": 12,
+                "translations": {
+                    "ar": {
+                        "name": "أصفر"
+                    }
+                }
+            },
+            {
+                "code": "light-yellow",
+                "color_hex": "#F7E9A0",
+                "sort_order": 13,
+                "translations": {
+                    "ar": {
+                        "name": "أصفر فاتح"
+                    }
+                }
+            },
+            {
+                "code": "light-green",
+                "color_hex": "#9CCC65",
+                "sort_order": 14,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر فاتح"
+                    }
+                }
+            },
+            {
+                "code": "green",
+                "color_hex": "#3E9142",
+                "sort_order": 15,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر"
+                    }
+                }
+            },
+            {
+                "code": "dark-green",
+                "color_hex": "#1F5F3A",
+                "sort_order": 16,
+                "translations": {
+                    "ar": {
+                        "name": "أخضر داكن"
+                    }
+                }
+            },
+            {
+                "code": "sky-blue",
+                "color_hex": "#6EC1E4",
+                "sort_order": 17,
+                "translations": {
+                    "ar": {
+                        "name": "أزرق سماوي"
+                    }
+                }
+            },
+            {
+                "code": "blue",
+                "color_hex": "#2D6CDF",
+                "sort_order": 18,
+                "translations": {
+                    "ar": {
+                        "name": "أزرق"
+                    }
+                }
+            },
+            {
+                "code": "navy",
+                "color_hex": "#1B3B73",
+                "sort_order": 19,
+                "translations": {
+                    "ar": {
+                        "name": "كحلي"
+                    }
+                }
+            },
+            {
+                "code": "purple",
+                "color_hex": "#7B4FA8",
+                "sort_order": 20,
+                "translations": {
+                    "ar": {
+                        "name": "بنفسجي"
+                    }
+                }
+            },
+            {
+                "code": "lilac",
+                "color_hex": "#B79CD8",
+                "sort_order": 21,
+                "translations": {
+                    "ar": {
+                        "name": "ليلكي"
+                    }
+                }
+            },
+            {
+                "code": "brown",
+                "color_hex": "#7A5230",
+                "sort_order": 22,
+                "translations": {
+                    "ar": {
+                        "name": "بنّي"
+                    }
+                }
+            },
+            {
+                "code": "coffee",
+                "color_hex": "#A9784F",
+                "sort_order": 23,
+                "translations": {
+                    "ar": {
+                        "name": "قهوة"
+                    }
+                }
+            },
+            {
+                "code": "gold",
+                "color_hex": "#C9A227",
+                "sort_order": 24,
+                "translations": {
+                    "ar": {
+                        "name": "ذهبي"
+                    }
+                }
+            },
+            {
+                "code": "silver",
+                "color_hex": "#BFC5CA",
+                "sort_order": 25,
+                "translations": {
+                    "ar": {
+                        "name": "فضي"
+                    }
+                }
+            },
+            {
+                "code": "mixed",
+                "color_hex": "#B87333",
+                "sort_order": 26,
+                "translations": {
+                    "ar": {
+                        "name": "ألوان مشكّلة"
+                    }
+                }
+            },
+            {
+                "code": "العاج",
+                "color_hex": null,
+                "sort_order": 27,
+                "translations": {
+                    "ar": {
+                        "name": "العاج"
+                    }
+                }
+            },
+            {
+                "code": "موف",
+                "color_hex": null,
+                "sort_order": 28,
+                "translations": {
+                    "ar": {
+                        "name": "موف"
+                    }
+                }
+            },
+            {
+                "code": "زهري",
+                "color_hex": null,
+                "sort_order": 29,
+                "translations": {
+                    "ar": {
+                        "name": "زهري"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "code": "الوزن",
+        "display_type": "button",
+        "sort_order": 1,
+        "translations": {
+            "ar": {
+                "name": "الوزن"
+            }
+        },
+        "terms": [
+            {
+                "code": "كيلو",
+                "color_hex": null,
+                "sort_order": 1,
+                "translations": {
+                    "ar": {
+                        "name": "كيلو"
+                    }
+                }
+            }
+        ]
+    }
+]

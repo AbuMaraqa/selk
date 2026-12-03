@@ -52,6 +52,10 @@ Route::prefix(LaravelLocalization::setLocale())
             // Old address of the contact page: one permanent redirect (keeps links and search results working).
             Route::get('/contact', fn () => redirect()->route('storefront.contact', status: 301))->name('contact.legacy');
             Route::get('/about', [Storefront\PageController::class, 'about'])->name('about');
+            // Policy pages at the WordPress addresses of the source site.
+            Route::get('/returns', [Storefront\PageController::class, 'legal'])->defaults('page', 'returns')->name('returns');
+            Route::get('/terms', [Storefront\PageController::class, 'legal'])->defaults('page', 'terms')->name('terms');
+            Route::get('/privacy-policy', [Storefront\PageController::class, 'legal'])->defaults('page', 'privacy')->name('privacy');
 
             Route::get('/cart', [Storefront\CartController::class, 'show'])->name('cart');
             Route::middleware('throttle:cart')->group(function () {

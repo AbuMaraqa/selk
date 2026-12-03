@@ -18,13 +18,12 @@ function contactPayload(array $overrides = []): array
     ], $overrides);
 }
 
-it('ships the original footer locations and labelled numbers', function () {
+it('ships the Selk WhatsApp number and no shop locations', function () {
     $contact = app(ContactSettings::class);
 
-    expect($contact->locations)->toHaveCount(2)
-        ->and($contact->locations[0]['lat'])->toBe(31.507)
-        ->and(collect($contact->phone_lines)->pluck('number')->all())
-        ->toBe(['+972593387610', '+972599955929', '+972599958890', '+972599955288']);
+    expect($contact->locations)->toBe([])
+        ->and($contact->whatsapp)->toBe('972598355419')
+        ->and(collect($contact->phone_lines)->pluck('number')->all())->toBe(['+972598355419']);
 });
 
 it('lets an admin edit locations and labelled phone numbers', function () {

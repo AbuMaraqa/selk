@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([RolesAndPermissionsSeeder::class, ShippingMethodSeeder::class, CatalogSeeder::class, WholesalePriceSeeder::class, CustomerSeeder::class, OrderSeeder::class]);
 
-        $email = (string) env('ADMIN_EMAIL', 'admin@ovalete.test');
+        $email = (string) env('ADMIN_EMAIL', 'admin@selk.test');
 
         // Local/dev: fixed easy password (ADMIN_PASSWORD or 123456789).
         // Production: ADMIN_PASSWORD must be set, otherwise a random one is generated — never a weak default.

@@ -9,6 +9,9 @@ use RuntimeException;
 /**
  * Downloads the ORIGINAL source image (WordPress "-scaled"/"-WxH" copies are avoided), verifies the bytes
  * really are an image (finfo + getimagesize), caps the size and caches by URL hash so shared files are fetched once.
+ *
+ * With a local copy of wp-content/uploads (WOO_UPLOADS_PATH, or set by wp:import-dump) the same URL is read
+ * from that folder instead and the network is never used.
  */
 final class RemoteImageDownloader
 {
@@ -31,10 +34,12 @@ final class RemoteImageDownloader
 
         self::assertAllowedSource($url);
 
-        $body = null;
-        foreach (self::originalCandidates($url) as $candidate) {
+        $localRoot = config('services.woocommerce.uploads_path');
+        $body = is_string($localRoot) && $localRoot !== '' ? self::readLocal($url, $localRoot) : null;
+
+        foreach ($body === null ? self::originalCandidates($url) : [] as $candidate) {
             // No redirects: a redirect could point the fetch at an internal host (SSRF).
-            $response = Http::withUserAgent('OvaleteMigrator/1.0')->withoutRedirecting()->timeout(120)->get($candidate);
+            $response = Http::withUserAgent('StoreMigrator/1.0')->withoutRedirecting()->timeout(120)->get($candidate);
             if ($response->successful()) {
                 $body = $response->body();
                 break;
@@ -86,6 +91,42 @@ final class RemoteImageDownloader
             || ($host !== $allowed && $host !== 'www.'.$allowed && 'www.'.$host !== $allowed)) {
             throw new RuntimeException("Image source not allowed: {$url}");
         }
+    }
+
+    /**
+     * Reads the image behind a source uploads URL from a local copy of wp-content/uploads.
+     * Only paths under /wp-content/uploads/ resolve, and the real path must stay inside $root.
+     */
+    public static function readLocal(string $url, string $root): string
+    {
+        $rootPath = realpath($root);
+        if ($rootPath === false || ! is_dir($rootPath)) {
+            throw new RuntimeException("Uploads folder not found: {$root}");
+        }
+
+        foreach (self::originalCandidates($url) as $candidate) {
+            $path = rawurldecode((string) parse_url($candidate, PHP_URL_PATH));
+            $marker = '/wp-content/uploads/';
+            $at = strpos($path, $marker);
+            if ($at === false) {
+                continue;
+            }
+            $relative = substr($path, $at + strlen($marker));
+            if ($relative === '' || str_contains($relative, "\0") || in_array('..', explode('/', $relative), true)) {
+                continue;
+            }
+
+            $file = realpath($rootPath.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relative));
+            if ($file !== false && is_file($file) && str_starts_with($file, $rootPath.DIRECTORY_SEPARATOR)) {
+                if (filesize($file) > self::MAX_BYTES) {
+                    throw new RuntimeException("Image too large: {$url}");
+                }
+
+                return (string) file_get_contents($file);
+            }
+        }
+
+        throw new RuntimeException("Image not found in the local uploads copy: {$url}");
     }
 
     /** Source URLs contain raw Arabic file names; percent-encode path segments safely. */

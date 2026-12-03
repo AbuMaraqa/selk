@@ -108,7 +108,8 @@ class SitemapBuilder
     private function pages(Sitemap $sitemap, string $locale): void
     {
         $pages = ['storefront.home' => 1.0, 'storefront.shop' => 0.8, 'storefront.categories' => 0.8, 'storefront.brands' => 0.6,
-            'storefront.about' => 0.4, 'storefront.contact' => 0.4];
+            'storefront.about' => 0.4, 'storefront.contact' => 0.4,
+            'storefront.returns' => 0.2, 'storefront.terms' => 0.2, 'storefront.privacy' => 0.2];
 
         foreach ($pages as $route => $priority) {
             $localized = fn (string $l) => (string) LaravelLocalization::getLocalizedURL($l, route($route), [], false);

@@ -7,12 +7,6 @@ parameters:
 			path: app/Actions/Products/SaveProduct.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Products/SaveProduct.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta_description\.$#'
 			identifier: property.notFound
 			count: 1
@@ -43,12 +37,6 @@ parameters:
 			path: app/Actions/Products/SaveProduct.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:terms\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Actions/Products/SaveProduct.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<array\{attribute_id\: int, term_ids\: list\<int\>, used_for_variations\?\: bool, is_visible\?\: bool\}\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -73,12 +61,6 @@ parameters:
 			path: app/Actions/Products/SaveProduct.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$terms\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Products/SyncProductVariants.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -89,12 +71,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Actions/Products/SyncProductVariants.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Console/Commands/CatalogAssignBrands.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
@@ -325,44 +301,14 @@ parameters:
 			path: app/Http/Resources/Storefront/ProductCardResource.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$display_type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Storefront/ProductDetailResource.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Resources/Storefront/ProductDetailResource.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Storefront/ProductDetailResource.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Resources/Storefront/ProductDetailResource.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, name\: mixed, display_type\: mixed, used_for_variations\: bool, terms\: Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, color\: string\|null\}\>\}, Closure\(App\\Models\\ProductAttribute\)\: array\{id\: int\<0, max\>, name\: mixed, display_type\: mixed, used_for_variations\: bool, terms\: Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, color\: string\|null\}\>\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Resources/Storefront/ProductDetailResource.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, name\: string, color\: string\|null\}, Closure\(App\\Models\\AttributeTerm\)\: array\{id\: int\<0, max\>, name\: string, color\: string\|null\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Resources/Storefront/ProductDetailResource.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\ProductAttribute\)\: bool given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Resources/Storefront/ProductDetailResource.php
 
@@ -484,18 +430,6 @@ parameters:
 			message: '#^Call to an undefined method Spatie\\Image\\Drivers\\ImageDriver\:\:performOnCollections\(\)\.$#'
 			identifier: method.notFound
 			count: 2
-			path: app/Models/ProductVariant.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: string, Closure\(App\\Models\\AttributeTerm\)\: string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/ProductVariant.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortBy\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|int\|string, Closure\(App\\Models\\AttributeTerm\)\: array\{int\<0, max\>, int\<0, max\>\} given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Models/ProductVariant.php
 
 		-

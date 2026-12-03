@@ -164,7 +164,7 @@ class AdminApiClient
     {
         return Http::baseUrl($this->baseUrl)
             ->withOptions(['cookies' => $this->cookies]) // the GET of wp-login.php sets wordpress_test_cookie here
-            ->withUserAgent('Mozilla/5.0 (compatible; OvaleteMigrator/1.0)')
+            ->withUserAgent('Mozilla/5.0 (compatible; StoreMigrator/1.0)')
             ->timeout($this->timeout)
             ->retry(3, 1500, throw: false);
     }

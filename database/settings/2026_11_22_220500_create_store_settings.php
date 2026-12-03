@@ -6,11 +6,13 @@ return new class extends SettingsMigration
 {
     public function up(): void
     {
-        $this->migrator->add('general.site_name', ['ar' => 'أوفاليتي ستور', 'en' => 'Ovalete Store', 'he' => 'Ovalete Store']);
+        // Name and tagline from the Selk WordPress site (blogname / blogdescription); the Hebrew name is the
+        // spelling the site uses in its Hebrew WhatsApp message. en/he taglines are translations for the owner to review.
+        $this->migrator->add('general.site_name', ['ar' => 'سلك', 'en' => 'Selk', 'he' => 'סלק']);
         $this->migrator->add('general.tagline', [
-            'ar' => 'مستلزمات الحلويات والمشروبات بجودة عالمية',
-            'en' => 'Premium pastry, dessert & beverage supplies',
-            'he' => 'חומרי גלם איכותיים לקונדיטוריה ומשקאות',
+            'ar' => 'تحف فنية منسوجة يدوياً بالأسلاك',
+            'en' => 'Handmade wire art',
+            'he' => 'יצירות אמנות בעבודת יד מחוטי מתכת',
         ]);
         $this->migrator->add('general.logo_path', null);
         $this->migrator->add('general.favicon_path', null);
@@ -31,14 +33,14 @@ return new class extends SettingsMigration
         $this->migrator->add('store.guest_checkout', true);
 
         $this->migrator->add('seo.home_title', [
-            'ar' => 'أوفاليتي ستور | مستلزمات الحلويات والمشروبات',
-            'en' => 'Ovalete Store | Pastry & Beverage Supplies',
-            'he' => 'Ovalete Store | חומרי גלם לקונדיטוריה ומשקאות',
+            'ar' => 'سلك | تحف فنية منسوجة يدوياً بالأسلاك',
+            'en' => 'Selk | Handmade wire art',
+            'he' => 'סלק | יצירות אמנות בעבודת יד מחוטי מתכת',
         ]);
         $this->migrator->add('seo.home_description', [
-            'ar' => 'تسوق أكثر من 800 منتج من مستلزمات الحلويات، الشوكولاتة، الحشوات، القهوة والمشروبات من أفضل العلامات العالمية.',
-            'en' => 'Shop 800+ pastry, chocolate, filling, coffee and beverage supplies from leading global brands.',
-            'he' => 'מעל 800 מוצרים לקונדיטוריה, שוקולד, מילויים, קפה ומשקאות מהמותגים המובילים.',
+            'ar' => 'سلك: تحف فنية تُشكَّل يدوياً بالأسلاك وتصاميم حسب الطلب، ومستلزمات تشكيل الورود من أسلاك وبرية وشبر وأدوات مساعدة.',
+            'en' => 'Selk: wire art shaped by hand, custom designs, and flower-making supplies: chenille wire, ribbons and tools.',
+            'he' => 'סלק: יצירות מחוטי מתכת בעבודת יד, עיצובים בהזמנה אישית וציוד להכנת פרחים: חוטי שניל, סרטים וכלים.',
         ]);
         $this->migrator->add('seo.og_image_path', null);
         $this->migrator->add('seo.allow_indexing', true);

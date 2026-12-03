@@ -3,9 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Migration\Woo\RemoteImageDownloader;
-use App\Models\Category;
 use App\Settings\GeneralSettings;
 use App\Settings\HomeSettings;
+use App\Support\SiteIcons;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -14,46 +14,47 @@ use Spatie\Image\Enums\Fit;
 use Spatie\Image\Image;
 use Throwable;
 
-#[Signature('woo:import-home-assets')]
-#[Description('Import the source homepage visuals (logo, hero, brand logos, coffee spotlight) as optimized WebP')]
+/**
+ * The source site's branding and homepage visuals: hero photo (WebP, 2 widths), logo and site icon,
+ * then the favicon/home-screen icons. With an uploads folder (argument or WOO_UPLOADS_PATH) the files are
+ * read locally; otherwise they are downloaded from WOO_BASE_URL (HTTPS, same host only).
+ */
+#[Signature('woo:import-home-assets {uploads? : Local copy of wp-content/uploads (default: WOO_UPLOADS_PATH)}')]
+#[Description('Import the source homepage hero, logo and site icon (optimized) and regenerate the site icons')]
 class WooImportHomeAssets extends Command
 {
-    private const BASE = 'https://ovaletestore.com/wp-content/uploads/';
+    private const HERO = '2026/06/hero-bg.jpg';
 
-    private const HERO = '2025/07/IMG_4489.jpg';
+    private const LOGO = '2026/08/selk-logo.png';
 
-    private const LOGO = '2025/05/cropped-ovalet-logo-2-01.png';
-
-    private const BRANDS = ['2025/07/Untitled-1-10.jpg', '2025/07/Untitled-1-09.jpg', '2025/07/Untitled-1-08.jpg', '2025/07/Untitled-1-07-1.jpg',
-        '2025/07/Untitled-1-06-1.jpg', '2025/07/Untitled-1-05-1.jpg', '2025/07/Untitled-1-04-1.jpg', '2025/07/Untitled-1-02-1.jpg', '2025/07/Untitled-1-01-1.jpg'];
-
-    private const SPOTLIGHT = ['2025/06/WhatsApp-Image-2025-05-20-at-9.43.53-PM.jpeg', '2025/06/WhatsApp-Image-2025-05-20-at-9.43.54-PM.jpeg',
-        '2025/06/WhatsApp-Image-2025-05-20-at-9.44.03-PM.jpeg', '2025/07/WhatsApp-Image-2025-07-06-at-10.14.33-PM.jpeg'];
+    private const SITE_ICON = '2026/08/selk-site-icon.png';
 
     public function handle(RemoteImageDownloader $downloader, HomeSettings $home, GeneralSettings $general): int
     {
+        if ($uploads = $this->argument('uploads')) {
+            config(['services.woocommerce.uploads_path' => $uploads]);
+        }
+
+        $base = rtrim((string) config('services.woocommerce.base_url'), '/').'/wp-content/uploads/';
         $disk = Storage::disk('public');
+        $disk->makeDirectory('branding');
 
         try {
             $hero = [];
             foreach ([960, 1920] as $width) {
-                $hero[(string) $width] = $this->optimize($downloader, self::HERO, "home/hero-{$width}.webp", $width);
+                $hero[(string) $width] = $this->optimize($downloader, $base.self::HERO, "home/hero-{$width}.webp", $width);
             }
             $home->hero_image = $hero;
-
-            $home->brand_logos = collect(self::BRANDS)->values()
-                ->map(fn ($src, $i) => $this->optimize($downloader, $src, "home/brand-{$i}.webp", 320))->all();
-
-            $home->spotlight_images = collect(self::SPOTLIGHT)->values()
-                ->map(fn ($src, $i) => $this->optimize($downloader, $src, "home/spotlight-{$i}.webp", 900))->all();
-
-            $home->spotlight_category_id ??= Category::query()->where('source_id', 47)->value('id'); // قهوة بن اسبريسو
+            $home->brand_logos = [];
+            $home->spotlight_images = [];
+            $home->spotlight_category_id = null;
             $home->save();
 
-            // Logo kept as PNG (transparency, crisp edges) at 2× display size.
-            $logo = $downloader->download(self::BASE.self::LOGO);
-            Image::load($logo['path'])->fit(Fit::Max, 256, 256)->save($disk->path('branding/logo.png'));
+            // Logo and icon kept as PNG (transparency, crisp edges), capped at 2× display size.
+            Image::load($downloader->download($base.self::LOGO)['path'])->fit(Fit::Max, 512, 512)->save($disk->path('branding/logo.png'));
+            Image::load($downloader->download($base.self::SITE_ICON)['path'])->fit(Fit::Max, 512, 512)->save($disk->path('branding/favicon.png'));
             $general->logo_path = 'branding/logo.png';
+            $general->favicon_path = 'branding/favicon.png';
             $general->save();
         } catch (Throwable $e) {
             $this->components->error($e->getMessage());
@@ -61,15 +62,16 @@ class WooImportHomeAssets extends Command
             return self::FAILURE;
         }
 
-        $this->components->info('Homepage assets imported: hero (2 sizes), '.count(self::BRANDS).' brand logos, '.count(self::SPOTLIGHT).' spotlight images, logo.');
+        SiteIcons::generate();
+        $this->components->info('Imported: hero (2 sizes), logo, site icon; site icons regenerated.');
 
         return self::SUCCESS;
     }
 
-    /** Downloads the original once, keeps it, writes a WebP derivative (never upscaled) and returns its public path. */
-    private function optimize(RemoteImageDownloader $downloader, string $relative, string $target, int $width): string
+    /** Writes a WebP derivative (never upscaled) of the original and returns its public path. */
+    private function optimize(RemoteImageDownloader $downloader, string $url, string $target, int $width): string
     {
-        $file = $downloader->download(self::BASE.$relative);
+        $file = $downloader->download($url);
         $disk = Storage::disk('public');
         $disk->makeDirectory(dirname($target));
 

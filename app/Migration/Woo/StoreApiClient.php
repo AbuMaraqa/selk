@@ -86,7 +86,7 @@ class StoreApiClient
     {
         return Http::baseUrl($this->baseUrl.'/wp-json/wc/store/v1')
             ->acceptJson()
-            ->withUserAgent('OvaleteMigrator/1.0')
+            ->withUserAgent('StoreMigrator/1.0')
             ->timeout($this->timeout)
             ->retry(3, 1500, throw: false);
     }

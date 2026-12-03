@@ -23,11 +23,13 @@ class ProductAttribute extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** @return BelongsTo<Attribute, $this> */
     public function attribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class);
     }
 
+    /** @return BelongsToMany<AttributeTerm, $this> */
     public function terms(): BelongsToMany
     {
         return $this->belongsToMany(AttributeTerm::class, 'product_attribute_term')

@@ -1,27 +1,37 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import SocialIcon from '@/Components/Storefront/SocialIcon.vue';
+import { useAddedToCart } from '@/Composables/useAddedToCart';
 import { stickyBarVisible } from '@/Composables/useCountdown';
 import { useTrans } from '@/Composables/useTrans';
 import type { SharedProps } from '@/types';
 
+/**
+ * Floating WhatsApp (his `.selk-wa--float`): physical right = inline-start in RTL. Ink icon on the green
+ * (contrast). Rises above the product sticky bar; hidden on phones while the added-to-cart sheet is open.
+ */
 const page = usePage<SharedProps>();
 const { t } = useTrans();
-const number = computed(() => page.props.site.whatsapp);
+const added = useAddedToCart();
+const url = computed(() =>
+    page.props.site.whatsapp ? `https://wa.me/${page.props.site.whatsapp}?text=${encodeURIComponent(t('storefront.whatsapp_message_general'))}` : null,
+);
 </script>
 
 <template>
     <a
-        v-if="number"
-        :href="`https://wa.me/${number}`"
+        v-if="url"
+        :href="url"
         target="_blank"
         rel="noopener"
-        :aria-label="t('common.whatsapp_us')"
-        class="fixed end-5 z-30 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lift ring-2 ring-white transition-all hover:scale-105"
-        :class="stickyBarVisible ? 'bottom-24' : 'bottom-5'"
+        :aria-label="t('storefront.whatsapp_float')"
+        :class="[
+            'fixed start-5 z-30 inline-flex size-13 items-center justify-center rounded-full bg-whatsapp text-ink shadow-float transition-[transform,bottom,background-color] duration-200 ease-selk hover:-translate-y-0.5 hover:bg-whatsapp-dark md:size-14',
+            stickyBarVisible ? 'bottom-24 lg:bottom-5' : 'bottom-5',
+            added.state.open && 'max-md:hidden',
+        ]"
     >
-        <svg viewBox="0 0 24 24" class="size-7" fill="currentColor" aria-hidden="true">
-            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.2 1.2Z" />
-        </svg>
+        <SocialIcon name="whatsapp" class="size-7" />
     </a>
 </template>

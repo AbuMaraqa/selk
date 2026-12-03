@@ -49,10 +49,10 @@ return [
     'product' => [
         'basic_info' => 'Basic information',
         'basic_info_help' => 'The Arabic name is required; English and Hebrew are optional and fall back to Arabic.',
-        'name_placeholder' => 'e.g. Dark chocolate 2.5 kg',
+        'name_placeholder' => 'e.g. Black chenille wire',
         'short_description' => 'Short description',
         'short_description_help' => 'Shown next to the price on the product page.',
-        'description_placeholder' => 'Ingredients, how to use, size…',
+        'description_placeholder' => 'Material, size, how to use…',
         'media' => 'Product images',
         'media_help' => 'The first image is shown in the store and search results. Drag images to reorder them.',
         'pricing_inventory' => 'Price & inventory',

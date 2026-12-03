@@ -12,7 +12,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#2b1d17">
+    <meta name="theme-color" content="#2B2F38">
     <meta name="csp-nonce" content="{{ Vite::cspNonce() }}">
 
     @if (is_array($seo))

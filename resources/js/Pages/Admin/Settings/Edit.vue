@@ -32,7 +32,7 @@ const initial: Record<string, any> = {
         logo: null,
         favicon: null,
         font_family: props.values.font_family ?? 'tajawal',
-        font_name: props.values.font_name ?? 'OT Magnit Arabic',
+        font_name: props.values.font_name ?? '',
         font_scope: props.values.font_scope ?? 'all',
         font_locales: props.values.font_locales ?? ['ar'],
         font_regular: null,

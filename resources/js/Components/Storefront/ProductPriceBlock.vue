@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useCountdown } from '@/Composables/useCountdown';
 import { useTrans } from '@/Composables/useTrans';
 
-/** Price, "-X%" badge, "you save" line, real sale countdown and stock pill of the selected variant. */
+/** Price of the selected variant, sale badge, stock line, "you save" and the real sale countdown (spec 3.6). */
 const props = defineProps<{
     variant: {
         price: string;
@@ -16,6 +16,8 @@ const props = defineProps<{
         purchasable: boolean;
         stock_status: 'in_stock' | 'out_of_stock' | 'on_backorder';
     } | null;
+    /** Shown when no variant is selected yet (e.g. "choose a colour"). */
+    placeholder?: string;
 }>();
 
 const { t } = useTrans();
@@ -24,40 +26,39 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 const stock = computed(() => {
     if (!props.variant) return null;
-    const label = { in_stock: t('storefront.in_stock'), out_of_stock: t('storefront.out_of_stock'), on_backorder: t('storefront.on_backorder') }[props.variant.stock_status];
-    return { label, ok: props.variant.purchasable };
+    if (props.variant.stock_status === 'on_backorder') return { label: t('storefront.on_backorder'), ok: true };
+    return props.variant.purchasable ? { label: t('storefront.in_stock'), ok: true } : { label: t('storefront.out_of_stock'), ok: false };
 });
 </script>
 
 <template>
-    <div class="mt-5" aria-live="polite">
+    <div class="mt-4" aria-live="polite">
         <template v-if="variant">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span class="text-3xl font-extrabold sm:text-4xl" :class="variant.on_sale || variant.trade_price ? 'text-brand-700' : 'text-cocoa'" dir="ltr">{{ variant.price }}</span>
-                <span v-if="variant.regular_price" class="text-lg text-stone-500 line-through" dir="ltr">{{ variant.regular_price }}</span>
-                <span v-if="variant.trade_price" class="rounded-full bg-cocoa px-3 py-1 text-sm font-bold text-white">{{ t('storefront.trade_price') }}</span>
-                <span v-else-if="variant.on_sale" class="rounded-full bg-brand-600 px-3 py-1 text-sm font-bold text-white" dir="ltr">
-                    {{ variant.discount_percent ? t('storefront.discount_badge', { percent: variant.discount_percent }) : t('storefront.sale') }}
+                <span :class="['text-2xl font-bold tabular-nums', variant.on_sale || variant.trade_price ? 'text-copper-deep' : 'text-ink']" dir="ltr">{{ variant.price }}</span>
+                <del v-if="variant.regular_price" class="text-base text-muted tabular-nums" dir="ltr">{{ variant.regular_price }}</del>
+                <span v-if="variant.trade_price" class="rounded-full bg-ink px-2.5 py-1.5 text-xs leading-none font-bold text-white">{{ t('storefront.trade_price') }}</span>
+                <span v-else-if="variant.on_sale" class="rounded-full bg-copper-strong px-2.5 py-1.5 text-xs leading-none font-bold text-white">
+                    <bdi v-if="variant.discount_percent" dir="ltr">{{ t('storefront.discount_badge', { percent: variant.discount_percent }) }}</bdi>
+                    <template v-else>{{ t('storefront.sale') }}</template>
                 </span>
             </div>
 
-            <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                <span v-if="stock" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold" :class="stock.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-stone-100 text-stone-600'">
-                    <span class="size-2 rounded-full" :class="stock.ok ? 'bg-emerald-500' : 'bg-stone-400'" aria-hidden="true" />
+            <p v-if="stock" class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
+                <span :class="['inline-flex items-center gap-1.5', stock.ok ? 'text-muted' : 'font-medium text-ink']">
+                    <span v-if="stock.ok" class="size-2 rounded-full bg-success" aria-hidden="true" />
                     {{ stock.label }}
                 </span>
-                <span v-if="variant.saving" class="rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand-800">
-                    {{ t('storefront.you_save', { amount: variant.saving }) }}
-                </span>
-            </div>
+                <span v-if="variant.saving" class="text-copper-deep">{{ t('storefront.you_save', { amount: variant.saving }) }}</span>
+            </p>
 
-            <p v-if="remaining" class="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl bg-cocoa px-4 py-2.5 text-sm font-semibold text-white">
+            <p v-if="remaining" class="mt-3 inline-flex flex-wrap items-center gap-2 rounded-control bg-ground px-4 py-2.5 text-sm text-ink">
                 <span>{{ t('storefront.offer_ends_in') }}</span>
-                <span class="font-mono text-base tabular-nums" dir="ltr">
+                <span class="font-bold tabular-nums" dir="ltr">
                     <template v-if="remaining.days">{{ remaining.days }}{{ t('storefront.days_short') }} </template>{{ pad(remaining.hours) }}:{{ pad(remaining.minutes) }}:{{ pad(remaining.seconds) }}
                 </span>
             </p>
         </template>
-        <span v-else class="text-base text-stone-600">{{ t('storefront.unavailable_combination') }}</span>
+        <p v-else class="text-base text-muted">{{ placeholder ?? t('storefront.unavailable_combination') }}</p>
     </div>
 </template>

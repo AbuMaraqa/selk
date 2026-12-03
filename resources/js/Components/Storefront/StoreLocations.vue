@@ -21,33 +21,33 @@ const dark = computed(() => props.tone === 'dark');
             <li v-for="(location, index) in locations" :key="index">
                 <div
                     :class="[
-                        'flex gap-3 rounded-2xl p-4 ring-1 transition',
+                        'flex gap-3 rounded-media p-4 border transition',
                         dark
-                            ? index === active ? 'bg-white/10 ring-white/25' : 'ring-white/10 hover:bg-white/5'
-                            : index === active ? 'bg-brand-50 ring-brand-300' : 'bg-white ring-stone-200 hover:ring-brand-200',
+                            ? index === active ? 'bg-surface/10 ring-white/25' : 'ring-white/10 hover:bg-surface/5'
+                            : index === active ? 'bg-brand-50 border-copper' : 'bg-surface border-line hover:border-copper',
                     ]"
                 >
-                    <SocialIcon name="pin" :class="['mt-0.5 size-5 shrink-0', dark ? 'text-[#e4cfa3]' : 'text-brand-600']" />
+                    <SocialIcon name="pin" :class="['mt-0.5 size-5 shrink-0', dark ? 'text-copper-soft' : 'text-copper-deep']" />
                     <div class="min-w-0 flex-1">
                         <button
                             type="button"
                             :aria-pressed="index === active"
-                            :class="['text-start text-base font-bold', dark ? 'text-white' : 'text-cocoa']"
+                            :class="['text-start text-base font-bold', dark ? 'text-white' : 'text-ink']"
                             @click="active = index"
                         >
                             {{ location.name }}
                         </button>
-                        <p :class="['mt-1 text-sm leading-relaxed', dark ? 'text-stone-300' : 'text-stone-600']">{{ location.address }}</p>
-                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+                        <p :class="['mt-1 text-sm leading-relaxed', dark ? 'text-line-strong' : 'text-muted']">{{ location.address }}</p>
+                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
                             <button
                                 v-if="locations.length > 1"
                                 type="button"
-                                :class="dark ? 'text-[#e4cfa3] hover:text-white' : 'text-brand-700 hover:text-brand-800'"
+                                :class="dark ? 'text-copper-soft hover:text-white' : 'text-copper-deep hover:underline'"
                                 @click="active = index"
                             >
                                 {{ t('storefront.show_on_map') }}
                             </button>
-                            <a :href="location.directions" target="_blank" rel="noopener" :class="dark ? 'text-[#e4cfa3] hover:text-white' : 'text-brand-700 hover:text-brand-800'">
+                            <a :href="location.directions" target="_blank" rel="noopener" :class="dark ? 'text-copper-soft hover:text-white' : 'text-copper-deep hover:underline'">
                                 {{ t('storefront.directions') }}
                             </a>
                         </div>
@@ -56,7 +56,7 @@ const dark = computed(() => props.tone === 'dark');
             </li>
         </ul>
 
-        <div :class="['overflow-hidden rounded-3xl ring-1', dark ? 'ring-white/10' : 'ring-stone-200']">
+        <div :class="['overflow-hidden rounded-card border', dark ? 'border-white/10' : 'border-line']">
             <iframe
                 :key="current.map_embed"
                 :src="current.map_embed"

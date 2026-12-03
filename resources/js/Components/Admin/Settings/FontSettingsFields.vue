@@ -5,7 +5,7 @@ import KtIcon from '@/Components/UI/KtIcon.vue';
 import { useTrans } from '@/Composables/useTrans';
 
 /**
- * Site typeface: the bundled Tajawal or a licensed font uploaded per weight (e.g. OT Magnit Arabic).
+ * Site typeface: the bundled Tajawal or a licensed font uploaded per weight (any licensed Arabic font).
  * The preview loads the chosen file (or the one already uploaded) with the FontFace API before saving.
  */
 type FontForm = {
@@ -114,7 +114,7 @@ const previewStyle = computed(() => (previewFamily.value ? { fontFamily: `'${pre
         <template v-if="isCustom">
             <div class="grid gap-5 md:grid-cols-2">
                 <FormField id="font_name" :label="t('admin.font_name')" :help="t('admin.font_name_help')" error-key="font_name" required>
-                    <input id="font_name" v-model="form.font_name" class="kt-input" dir="ltr" maxlength="60" placeholder="OT Magnit Arabic" />
+                    <input id="font_name" v-model="form.font_name" class="kt-input" dir="ltr" maxlength="60" :placeholder="t('admin.font_name_placeholder')" />
                 </FormField>
                 <FormField id="font_scope" :label="t('admin.font_scope')" error-key="font_scope">
                     <select id="font_scope" v-model="form.font_scope" class="kt-select">
@@ -150,7 +150,7 @@ const previewStyle = computed(() => (previewFamily.value ? { fontFamily: `'${pre
             <div v-else :style="previewStyle" class="space-y-1 text-mono">
                 <p class="text-2xl font-bold">{{ t('admin.font_preview_title') }}</p>
                 <p class="text-base font-medium">{{ t('admin.font_preview_text') }}</p>
-                <p class="text-sm" dir="ltr">Ovalete Store · 0123456789 · ₪ 149.90</p>
+                <p class="text-sm" dir="ltr">Selk · 0123456789 · ₪ 8.00</p>
             </div>
         </div>
     </div>

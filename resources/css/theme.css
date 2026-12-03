@@ -2,11 +2,11 @@
  * Shared typography + brand tokens (admin and storefront).
  * Tajawal (Arabic + Latin) is the brand typeface; Hebrew glyphs fall back to IBM Plex Sans Hebrew.
  * Self-hosted: the browser downloads only the scripts a page renders (unicode-range).
+ * Weights 400 / 500 / 700 only (Tajawal has no 600; Selk's "600" renders as 700).
  */
 @import '@fontsource/tajawal/400.css';
 @import '@fontsource/tajawal/500.css';
 @import '@fontsource/tajawal/700.css';
-@import '@fontsource/tajawal/800.css';
 @import '@fontsource/ibm-plex-sans-hebrew/400.css';
 @import '@fontsource/ibm-plex-sans-hebrew/500.css';
 @import '@fontsource/ibm-plex-sans-hebrew/700.css';
@@ -14,34 +14,53 @@
 @theme {
     --font-sans: 'Tajawal', 'IBM Plex Sans Hebrew', ui-sans-serif, system-ui, sans-serif;
 
-    /* Brand: warm cocoa ink, cream surfaces, caramel accent. */
-    --color-brand-50: oklch(0.98 0.012 70);
-    --color-brand-100: oklch(0.95 0.03 68);
-    --color-brand-200: oklch(0.9 0.06 62);
-    --color-brand-300: oklch(0.82 0.1 58);
-    --color-brand-400: oklch(0.72 0.14 52);
-    --color-brand-500: oklch(0.62 0.15 45);
-    --color-brand-600: oklch(0.54 0.14 40);
-    --color-brand-700: oklch(0.45 0.12 38);
-    --color-brand-800: oklch(0.36 0.09 36);
-    --color-brand-900: oklch(0.28 0.06 35);
-    --color-brand-950: oklch(0.2 0.04 35);
+    /* Selk palette (docs/org/selk-store/design-spec.md §2.2): ink, warm ground, copper wire. */
+    --color-ink: #2b2f38;
+    --color-ink-deep: #22252d;
+    --color-muted: #5d6167;
+    --color-surface: #ffffff;
+    --color-ground: #f4f1ea;
+    --color-ground-soft: #faf7f2;
+    --color-line: #e5e0d8;
+    --color-line-strong: #d9d2c6;
+    --color-on-ink: #c4c1ba;
+    --color-on-ink-muted: #b3b0a9;
+    --color-on-ink-faint: #9a978f;
 
-    --color-cocoa: oklch(0.24 0.03 40);
-    --color-cream: oklch(0.985 0.008 80);
+    /* Copper scale. 500 = his accent (non-text only), 600 = filled buttons (4.8:1 with white), 700 = copper text. */
+    --color-brand-50: #fbf6f0;
+    --color-brand-100: #f5eadd;
+    --color-brand-200: #ebd3ba;
+    --color-brand-300: #d79a5b;
+    --color-brand-400: #c8834a;
+    --color-brand-500: #b87333;
+    --color-brand-600: #a3622b;
+    --color-brand-700: #8e5522;
+    --color-brand-800: #6f421b;
+    --color-brand-900: #523114;
+    --color-brand-950: #36200d;
 
-    /* Status colours: the same hues KTUI uses for kt-badge-success / -warning / -info, as utilities
-       (bg-success, text-warning, border-info…) — they were referenced but undefined, so they rendered nothing. */
-    --color-success: var(--color-green-500);
+    --color-copper: var(--color-brand-500);
+    --color-copper-soft: var(--color-brand-300);
+    --color-copper-strong: var(--color-brand-600);
+    --color-copper-deep: var(--color-brand-700);
+
+    /* Legacy names kept as aliases so untouched screens (account, POS) keep rendering. */
+    --color-cocoa: var(--color-ink);
+    --color-cream: var(--color-surface);
+
+    /* Status colours: semantic meaning only. */
+    --color-success: #2e7d4f;
+    --color-danger: #b42318;
     --color-warning: var(--color-amber-500);
     --color-info: var(--color-violet-500);
 
-    /* WhatsApp's official brand green (and its pressed shade). */
+    /* WhatsApp's official brand green (and its pressed shade). Always with ink text (contrast). */
     --color-whatsapp: #25d366;
     --color-whatsapp-dark: #1da851;
 }
 
-/* Tajawal has small x-height: slightly larger base + generous leading reads better. */
+/* Tajawal has small x-height: slightly larger base + generous leading reads better (admin; the storefront sets 16px). */
 body {
     font-size: 1.0625rem;
 }

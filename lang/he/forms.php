@@ -49,10 +49,10 @@ return [
     'product' => [
         'basic_info' => 'מידע בסיסי',
         'basic_info_help' => 'השם בערבית הוא חובה; אנגלית ועברית הן רשות ומוצגת במקומן הערבית.',
-        'name_placeholder' => 'לדוגמה: שוקולד מריר 2.5 ק״ג',
+        'name_placeholder' => 'לדוגמה: חוט שניל שחור',
         'short_description' => 'תיאור קצר',
         'short_description_help' => 'מוצג ליד המחיר בעמוד המוצר.',
-        'description_placeholder' => 'רכיבים, אופן שימוש, גודל…',
+        'description_placeholder' => 'חומר, מידה, אופן שימוש…',
         'media' => 'תמונות המוצר',
         'media_help' => 'התמונה הראשונה מוצגת בחנות ובתוצאות החיפוש. גררו כדי לסדר.',
         'pricing_inventory' => 'מחיר ומלאי',

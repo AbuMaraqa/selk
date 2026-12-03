@@ -1,161 +1,165 @@
 <script setup lang="ts">
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import Breadcrumbs from '@/Components/Storefront/Breadcrumbs.vue';
+import ProductBuyBox from '@/Components/Storefront/ProductBuyBox.vue';
 import ProductGallery from '@/Components/Storefront/ProductGallery.vue';
-import Icon from '@/Components/Storefront/Icon.vue';
 import ProductGrid from '@/Components/Storefront/ProductGrid.vue';
 import ProductPriceBlock from '@/Components/Storefront/ProductPriceBlock.vue';
 import ProductTrust from '@/Components/Storefront/ProductTrust.vue';
-import QuantityInput from '@/Components/Storefront/QuantityInput.vue';
+import SectionHeading from '@/Components/Storefront/SectionHeading.vue';
 import StickyBuyBar from '@/Components/Storefront/StickyBuyBar.vue';
 import VariantPicker from '@/Components/Storefront/VariantPicker.vue';
+import { useAddedToCart } from '@/Composables/useAddedToCart';
+import { useColorQuery } from '@/Composables/useColorQuery';
 import { useTrans } from '@/Composables/useTrans';
 import { useVariantSelection } from '@/Composables/useVariantSelection';
-import type { Image, ProductCard } from '@/types';
+import type { ProductCard } from '@/types';
+import type { ProductDetail } from '@/types/product';
 
-interface Variant {
-    id: number;
-    term_ids: number[];
-    sku: string | null;
-    price: string;
-    regular_price: string | null;
-    on_sale: boolean;
-    trade_price?: boolean;
-    discount_percent: number | null;
-    saving: string | null;
-    sale_ends_at: string | null;
-    purchasable: boolean;
-    max_quantity: number | null;
-    stock_status: 'in_stock' | 'out_of_stock' | 'on_backorder';
-    is_default: boolean;
-    image: Image | null;
-}
-
-interface Attribute {
-    id: number;
-    name: string;
-    display_type: 'button' | 'select' | 'color';
-    used_for_variations: boolean;
-    terms: { id: number; name: string; color: string | null }[];
-}
-
-const props = defineProps<{
-    product: {
-        id: number;
-        name: string;
-        short_description: string | null;
-        description: string | null;
-        is_variable: boolean;
-        brand: { name: string } | null;
-        category: { name: string; url: string } | null;
-        images: Image[];
-        attributes: Attribute[];
-        variants: Variant[];
-    };
-    breadcrumbs: { name: string; url: string }[];
-    related?: ProductCard[];
-}>();
+/** Product page (spec 3.6): gallery | info column (price, picker, buy row, promises, meta), then description,
+ *  additional information and related products. Chenille colours are simple products: no picker, colour in the table. */
+const props = defineProps<{ product: ProductDetail; breadcrumbs: { name: string; url: string }[]; related?: ProductCard[] }>();
 
 const { t } = useTrans();
+const added = useAddedToCart();
 const { variationAttributes, selected, variant, isAvailable, select } = useVariantSelection(props.product.attributes, props.product.variants);
+const pickers = computed(() => props.product.attributes.filter((a) => a.used_for_variations));
 const infoAttributes = computed(() => props.product.attributes.filter((a) => !a.used_for_variations));
+const colorAttribute = pickers.value.find((a) => a.display_type === 'color');
+useColorQuery(colorAttribute, selected, select, isAvailable);
+
+/** The chosen colour (name + hex) for the sticky bar, the WhatsApp text and the added panel. */
+const chosenOption = computed(() => {
+    const termId = colorAttribute ? selected[colorAttribute.id] : null;
+    const term = colorAttribute?.terms.find((x) => x.id === termId);
+    return term ? { name: term.name, color: term.color } : null;
+});
+const variantLabel = computed(() =>
+    pickers.value
+        .map((a) => a.terms.find((term) => term.id === selected[a.id])?.name)
+        .filter(Boolean)
+        .join('، ') || null,
+);
+
 const quantity = ref(1);
 const adding = ref(false);
-
+const buyRow = ref<HTMLElement | null>(null);
 // A variant image (if any) leads the gallery when that variant is selected.
 const galleryImages = computed(() => (variant.value?.image ? [variant.value.image, ...props.product.images] : props.product.images));
 watch(variant, () => (quantity.value = 1));
 
+const buyLabel = computed(() => {
+    if (adding.value) return t('storefront.adding');
+    if (!variant.value) return colorAttribute ? t('storefront.choose_color_first') : t('storefront.select_options');
+    return variant.value.purchasable ? t('storefront.add_to_cart') : t('storefront.out_of_stock');
+});
+
 function addToCart(): void {
-    if (!variant.value?.purchasable) return;
+    const chosen = variant.value;
+    if (!chosen?.purchasable) return;
+    const qty = quantity.value;
     router.post(
         route('storefront.cart.store'),
-        { variant_id: variant.value.id, quantity: quantity.value },
-        { preserveScroll: true, onStart: () => (adding.value = true), onFinish: () => (adding.value = false) },
+        { variant_id: chosen.id, quantity: qty },
+        {
+            preserveScroll: true,
+            onStart: () => {
+                adding.value = true;
+                added.expect();
+            },
+            onSuccess: (page) => {
+                if (page.props.flash?.error) return;
+                added.show({ name: props.product.name, variant: variantLabel.value, image: chosen.image ?? props.product.images[0] ?? null, quantity: qty, price: chosen.price });
+            },
+            onFinish: () => (adding.value = false),
+        },
     );
 }
-
-const buyRow = ref<HTMLElement | null>(null);
-const buyLabel = computed(() => (variant.value && !variant.value.purchasable ? t('storefront.out_of_stock') : t('storefront.add_to_cart')));
 </script>
 
 <template>
     <div class="container-store py-8 lg:py-12">
-        <nav class="flex flex-wrap items-center gap-x-2 text-sm text-stone-500" aria-label="Breadcrumb">
-            <template v-for="(crumb, i) in breadcrumbs" :key="crumb.url">
-                <Link v-if="i < breadcrumbs.length - 1" :href="crumb.url" class="hover:text-cocoa">{{ crumb.name }}</Link>
-                <span v-else class="line-clamp-1 text-cocoa" aria-current="page">{{ crumb.name }}</span>
-                <span v-if="i < breadcrumbs.length - 1" aria-hidden="true">/</span>
-            </template>
-        </nav>
+        <Breadcrumbs :items="breadcrumbs" />
 
-        <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <ProductGallery :images="galleryImages" :name="product.name" class="lg:col-span-7" />
+        <div class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+            <ProductGallery :images="galleryImages" :name="product.name" />
 
-            <section class="lg:col-span-5">
-                <div class="lg:sticky lg:top-32">
-                    <p v-if="product.brand || product.category" class="text-sm font-medium text-brand-700">
-                        <Link v-if="product.category" :href="product.category.url" class="hover:underline">{{ product.category.name }}</Link>
-                        <span v-if="product.brand"> · {{ product.brand.name }}</span>
-                    </p>
-                    <h1 class="mt-2 text-2xl leading-[1.45] font-bold text-cocoa sm:text-3xl">{{ product.name }}</h1>
+            <section class="lg:sticky lg:top-28" :aria-label="product.name">
+                <Link v-if="product.category" :href="product.category.url" class="text-caption font-medium text-copper-deep hover:underline">{{ product.category.name }}</Link>
+                <h1 class="mt-2 text-product text-ink">{{ product.name }}</h1>
 
-                    <ProductPriceBlock :variant="variant ?? null" />
+                <ProductPriceBlock :variant="variant ?? null" :placeholder="colorAttribute ? t('storefront.choose_color') : undefined" />
 
-                    <div v-if="product.short_description" class="rich-text mt-5 text-base" v-html="product.short_description" />
+                <!-- Sanitized on write (App\Support\RichText) -->
+                <div v-if="product.short_description" class="rich-text mt-5" v-html="product.short_description" />
 
-                    <VariantPicker
-                        v-if="variationAttributes.length"
-                        :attributes="product.attributes.filter((a) => a.used_for_variations)"
-                        :selected="selected"
-                        :is-available="isAvailable"
-                        class="mt-7"
-                        @select="select"
-                    />
+                <hr class="my-6 border-line" />
 
-                    <div ref="buyRow" class="mt-8 flex flex-wrap items-center gap-3">
-                        <QuantityInput v-model="quantity" :max="variant?.max_quantity ?? 999" :disabled="!variant?.purchasable" />
-                        <button type="button" class="btn-accent h-13 flex-1 text-base" :disabled="!variant?.purchasable || adding" @click="addToCart">
-                            <span v-if="adding" class="size-4 animate-spin rounded-full border-2 border-white border-e-transparent" aria-hidden="true" />
-                            <Icon v-else name="cart" class="size-5" />
-                            {{ buyLabel }}
-                        </button>
-                    </div>
+                <VariantPicker
+                    v-if="variationAttributes.length"
+                    :attributes="pickers"
+                    :variants="product.variants"
+                    :selected="selected"
+                    :is-available="isAvailable"
+                    class="mb-6"
+                    @select="select"
+                />
 
-                    <ProductTrust :product-name="product.name" />
-
-                    <dl v-if="variant?.sku || infoAttributes.length" class="mt-6 divide-y divide-stone-200 rounded-2xl bg-white px-5 text-sm ring-1 ring-stone-100">
-                        <div v-if="variant?.sku" class="flex justify-between gap-4 py-3">
-                            <dt class="text-stone-600">{{ t('storefront.sku') }}</dt>
-                            <dd class="font-mono text-xs" dir="ltr">{{ variant.sku }}</dd>
-                        </div>
-                        <div v-for="attribute in infoAttributes" :key="attribute.id" class="flex justify-between gap-4 py-3">
-                            <dt class="text-stone-600">{{ attribute.name }}</dt>
-                            <dd class="text-end">{{ attribute.terms.map((term) => term.name).join('، ') }}</dd>
-                        </div>
-                    </dl>
+                <div ref="buyRow">
+                    <ProductBuyBox v-model:quantity="quantity" :max="variant?.max_quantity ?? 999" :disabled="!variant?.purchasable" :adding="adding" :label="buyLabel" @add="addToCart" />
                 </div>
+
+                <ProductTrust :product-name="product.name" :option="variantLabel" />
+
+                <dl class="mt-6 grid gap-2 border-t border-line pt-4 text-caption">
+                    <div v-if="variant?.sku" class="flex gap-2">
+                        <dt class="text-muted">{{ t('storefront.sku') }}:</dt>
+                        <dd class="font-mono text-ink" dir="ltr">{{ variant.sku }}</dd>
+                    </div>
+                    <div v-if="product.category" class="flex gap-2">
+                        <dt class="text-muted">{{ t('storefront.category_label') }}</dt>
+                        <dd><Link :href="product.category.url" class="text-copper-deep hover:underline">{{ product.category.name }}</Link></dd>
+                    </div>
+                </dl>
             </section>
         </div>
 
-        <section v-if="product.description" class="mt-16 max-w-3xl">
-            <h2 class="text-xl font-bold text-cocoa">{{ t('storefront.description') }}</h2>
+        <section v-if="product.description" class="mt-16 max-w-[68ch]">
+            <h2 class="rule-copper text-section text-ink">{{ t('storefront.description') }}</h2>
             <!-- Sanitized on write (App\Support\RichText) -->
-            <div class="rich-text mt-4" v-html="product.description" />
+            <div class="rich-text mt-5" v-html="product.description" />
+        </section>
+
+        <section v-if="infoAttributes.length" class="mt-16 max-w-[68ch]">
+            <h2 class="rule-copper text-section text-ink">{{ t('storefront.additional_info') }}</h2>
+            <table class="mt-5 w-full text-sm">
+                <tbody>
+                    <tr v-for="attribute in infoAttributes" :key="attribute.id" class="border-b border-line">
+                        <th scope="row" class="w-1/3 py-3 pe-4 text-start font-medium text-muted">{{ attribute.name }}</th>
+                        <td class="py-3 text-ink">{{ attribute.terms.map((term) => term.name).join('، ') }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
         <section class="mt-20">
-            <h2 class="text-2xl font-bold text-cocoa">{{ t('storefront.related_products') }}</h2>
+            <SectionHeading :title="t('storefront.related_products')" />
             <Deferred data="related">
                 <template #fallback>
-                    <div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-4">
-                        <div v-for="n in 4" :key="n" class="aspect-[3/4] animate-pulse rounded-card bg-stone-200/60" />
+                    <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-5" aria-hidden="true">
+                        <div v-for="n in 4" :key="n" class="rounded-card border border-line p-2.5">
+                            <div class="aspect-[3/4] animate-pulse rounded-media bg-ground motion-reduce:animate-none" />
+                            <div class="mt-3 h-3.5 w-2/5 animate-pulse rounded bg-ground motion-reduce:animate-none" />
+                            <div class="mt-2 h-3.5 w-4/5 animate-pulse rounded bg-ground motion-reduce:animate-none" />
+                        </div>
                     </div>
                 </template>
-                <ProductGrid :products="related ?? []" class="mt-8" />
+                <ProductGrid v-if="related?.length" :products="related" class="mt-6" />
+                <p v-else class="mt-6 text-muted">{{ t('storefront.no_related') }}</p>
             </Deferred>
         </section>
 
-        <StickyBuyBar :target="buyRow" :price="variant?.price ?? null" :disabled="!variant?.purchasable" :adding="adding" :label="buyLabel" @add="addToCart" />
+        <StickyBuyBar :target="buyRow" :price="variant?.price ?? null" :disabled="!variant?.purchasable" :adding="adding" :label="buyLabel" :option="chosenOption" @add="addToCart" />
     </div>
 </template>

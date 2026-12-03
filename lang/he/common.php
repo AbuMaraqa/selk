@@ -3,7 +3,7 @@
 return [
     'home' => 'דף הבית',
     'search' => 'חיפוש',
-    'search_placeholder' => 'חיפוש מוצרים ומותגים…',
+    'search_placeholder' => 'חיפוש מוצרים…',
     'language' => 'שפה',
     'save' => 'שמירה',
     'saving' => 'שומר…',

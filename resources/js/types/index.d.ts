@@ -59,6 +59,8 @@ export interface SharedProps {
     translations: Record<string, Record<string, unknown>>;
     /** <head> tags rendered by laravel-seo (server), applied by Inertia serverHead. */
     seo?: string[];
+    /** Storefront navigation: top-level categories with published products (sent once per locale). */
+    nav_categories?: NavCategory[];
     [key: string]: unknown;
 }
 
@@ -93,6 +95,12 @@ export interface ProductCard {
     in_stock: boolean;
     default_variant_id: number | null;
     category: string | null;
+}
+
+export interface NavCategory {
+    id: number;
+    name: string;
+    url: string;
 }
 
 export interface CategoryCard {

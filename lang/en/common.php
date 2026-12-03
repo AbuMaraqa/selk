@@ -3,7 +3,7 @@
 return [
     'home' => 'Home',
     'search' => 'Search',
-    'search_placeholder' => 'Search products, brands…',
+    'search_placeholder' => 'Search products…',
     'language' => 'Language',
     'save' => 'Save',
     'saving' => 'Saving…',

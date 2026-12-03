@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ImageResource;
 use App\Http\Resources\Storefront\CategoryResource;
 use App\Http\Resources\Storefront\ProductCardResource;
 use App\Models\Brand;
@@ -216,13 +217,14 @@ class CatalogController extends Controller
         return $minor === null ? null : app(CurrencyContext::class)->toBase($minor);
     }
 
-    /** Sidebar facets: categories and brands with published-product counts. */
+    /** Listing facets: categories (with photo, for the category slider) and brands, with published-product counts. */
     private function facets(): array
     {
         $published = fn ($q) => $q->published();
 
         return [
-            'categories' => Category::query()->active()->whereNull('parent_id')->ordered()->with('translations')
+            // With the category photo: the listing shows them as a "shop by category" slider.
+            'categories' => Category::query()->active()->whereNull('parent_id')->ordered()->with(['translations', 'media'])
                 ->withCount(['products' => $published])->get()
                 ->filter(fn (Category $c) => $c->products_count > 0)
                 ->map(fn (Category $c) => [
@@ -230,6 +232,7 @@ class CatalogController extends Controller
                     'name' => $c->name,
                     'url' => route('storefront.category', ['slug' => $c->slug]),
                     'count' => $c->products_count,
+                    'image' => ($media = $c->getFirstMedia('image')) ? new ImageResource($media) : null,
                 ])->values(),
             'brands' => Brand::query()->active()->with('translations')
                 ->withCount(['products' => $published])->orderByDesc('products_count')->get()

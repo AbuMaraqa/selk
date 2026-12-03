@@ -16,7 +16,7 @@ const presets = [
     { name: 'Gmail', host: 'smtp.gmail.com', port: 587, encryption: 'tls' },
     { name: 'Outlook', host: 'smtp.office365.com', port: 587, encryption: 'tls' },
     { name: 'Hostinger', host: 'smtp.hostinger.com', port: 465, encryption: 'ssl' },
-    { name: 'cPanel', host: 'mail.ovaletestore.com', port: 465, encryption: 'ssl' },
+    { name: 'cPanel', host: 'mail.example.com', port: 465, encryption: 'ssl' },
 ];
 function usePreset(p: (typeof presets)[number]): void {
     Object.assign(form.value, { smtp_host: p.host, smtp_port: p.port, smtp_encryption: p.encryption });

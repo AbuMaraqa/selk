@@ -229,7 +229,7 @@ class StoreVisits
             'storefront.shop' => 'storefront.products',
             'storefront.categories' => 'storefront.categories_nav',
             'storefront.brands' => 'storefront.brands',
-            'storefront.about' => 'storefront.our_story',
+            'storefront.about' => 'storefront.about_us',
             'storefront.contact' => 'storefront.contact_us',
             'storefront.cart' => 'cart.title',
             'storefront.checkout' => 'cart.checkout_title',

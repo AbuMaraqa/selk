@@ -3,7 +3,7 @@
 return [
     'home' => 'الرئيسية',
     'search' => 'بحث',
-    'search_placeholder' => 'ابحث عن منتج أو علامة تجارية…',
+    'search_placeholder' => 'ابحث عن منتج…',
     'language' => 'اللغة',
     'save' => 'حفظ',
     'saving' => 'جارٍ الحفظ…',

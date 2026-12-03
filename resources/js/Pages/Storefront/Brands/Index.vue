@@ -12,22 +12,22 @@ useGsap(root, ({ root: el }) => revealOnScroll(el));
 
 <template>
     <div ref="root">
-        <div class="border-b border-stone-200/70 bg-gradient-to-b from-brand-50 to-cream">
+        <div class="border-b border-line bg-ground">
             <div class="container-store py-10 text-center">
-                <h1 class="text-3xl font-extrabold tracking-tight text-cocoa sm:text-4xl">{{ t('storefront.brands_title') }}</h1>
-                <p class="mx-auto mt-3 max-w-xl text-stone-500">{{ t('storefront.brands_subtitle') }}</p>
+                <h1 class="text-3xl font-bold text-ink sm:text-4xl">{{ t('storefront.brands_title') }}</h1>
+                <p class="mx-auto mt-3 max-w-xl text-muted">{{ t('storefront.brands_subtitle') }}</p>
             </div>
         </div>
         <div class="container-store py-10">
             <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                 <li v-for="brand in brands" :key="brand.id" data-reveal>
-                    <Link :href="brand.url" class="group flex h-full flex-col items-center rounded-3xl bg-white p-5 text-center ring-1 ring-stone-200/70 transition hover:-translate-y-1 hover:shadow-lift">
+                    <Link :href="brand.url" class="group flex h-full flex-col items-center rounded-card bg-surface p-5 text-center border border-line transition hover:-translate-y-1 hover:shadow-lift">
                         <span class="flex h-24 w-full items-center justify-center">
                             <img v-if="brand.logo" :src="brand.logo" :alt="brand.name" class="max-h-full w-auto object-contain mix-blend-multiply transition group-hover:scale-105" loading="lazy" />
-                            <span v-else class="text-xl font-extrabold text-cocoa">{{ brand.name }}</span>
+                            <span v-else class="text-xl font-bold text-ink">{{ brand.name }}</span>
                         </span>
-                        <span class="mt-4 font-bold text-cocoa">{{ brand.name }}</span>
-                        <span class="mt-0.5 text-xs text-stone-400">{{ t('storefront.products_count', { count: brand.products_count }) }}</span>
+                        <span class="mt-4 font-bold text-ink">{{ brand.name }}</span>
+                        <span class="mt-0.5 text-xs text-muted">{{ t('storefront.products_count', { count: brand.products_count }) }}</span>
                     </Link>
                 </li>
             </ul>

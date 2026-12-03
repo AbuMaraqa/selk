@@ -18,7 +18,6 @@ const bar = ref<HTMLElement | null>(null);
 const badge = ref<HTMLElement | null>(null);
 const { badgeVisible } = usePageTransition(bar, badge, props.content, props.tone === 'admin' ? { dim: 0.7, rise: 6 } : { dim: 0.6, rise: 10 });
 
-const logo = computed(() => page.props.site?.logo ?? null);
 const initial = computed(() => (page.props.site?.name ?? '').trim().charAt(0));
 </script>
 
@@ -39,14 +38,13 @@ const initial = computed(() => (page.props.site?.name ?? '').trim().charAt(0));
             ref="badge"
             role="status"
             :class="[
-                'flex items-center gap-2.5 rounded-full py-1.5 pe-4 text-sm font-semibold shadow-lg ring-1 backdrop-blur-md',
+                'flex items-center gap-2.5 rounded-full py-1.5 pe-4 text-sm font-semibold shadow-lg ring-1',
                 tone === 'admin' ? 'ps-4' : 'ps-1.5',
-                tone === 'admin' ? 'bg-background/90 text-foreground ring-border' : 'bg-white/90 text-cocoa ring-stone-200',
+                tone === 'admin' ? 'bg-background text-foreground ring-border' : 'bg-surface text-ink ring-line',
             ]"
         >
         <span v-if="tone !== 'admin'" class="page-loader-mark relative flex size-8 items-center justify-center overflow-hidden rounded-full">
-            <img v-if="logo" :src="logo" alt="" class="size-6 object-contain" width="24" height="24" />
-            <span v-else class="text-sm font-bold">{{ initial }}</span>
+            <span class="text-sm font-bold text-copper-deep">{{ initial }}</span>
         </span>
         <span>{{ t('common.loading') }}</span>
         <span class="page-loader-dots flex gap-1" aria-hidden="true"><i /><i /><i /></span>
@@ -55,27 +53,21 @@ const initial = computed(() => (page.props.site?.name ?? '').trim().charAt(0));
 </template>
 
 <style>
+/* Solid bars, no gradient or glow (Selk: one copper accent; admin keeps its primary). */
 .page-loader-bar {
     border-radius: 0 999px 999px 0;
-    box-shadow: 0 0 10px var(--loader-glow);
-}
-.page-loader-bar--store {
-    --loader-glow: color-mix(in oklab, var(--color-brand-500) 60%, transparent);
-    background: linear-gradient(90deg, var(--color-brand-700), var(--color-brand-500) 55%, #c9a24d);
-}
-.page-loader-bar--admin {
-    --loader-glow: color-mix(in oklab, var(--primary) 55%, transparent);
-    background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 55%, #c9a24d));
 }
 [dir='rtl'] .page-loader-bar {
     border-radius: 999px 0 0 999px;
-    background-image: linear-gradient(270deg, var(--color-brand-700), var(--color-brand-500) 55%, #c9a24d);
 }
-[dir='rtl'] .page-loader-bar--admin {
-    background-image: linear-gradient(270deg, var(--primary), color-mix(in oklab, var(--primary) 55%, #c9a24d));
+.page-loader-bar--store {
+    background: var(--color-copper);
+}
+.page-loader-bar--admin {
+    background: var(--primary);
 }
 .page-loader-mark {
-    background: color-mix(in oklab, var(--color-brand-500) 12%, white);
+    background: var(--color-ground);
 }
 .page-loader-mark::after {
     content: '';
@@ -83,7 +75,7 @@ const initial = computed(() => (page.props.site?.name ?? '').trim().charAt(0));
     inset: 0;
     border-radius: inherit;
     border: 2px solid transparent;
-    border-top-color: var(--color-brand-600);
+    border-top-color: var(--color-copper);
     animation: page-loader-spin 0.9s linear infinite;
 }
 .page-loader-dots i {

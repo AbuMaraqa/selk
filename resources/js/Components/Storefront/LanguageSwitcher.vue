@@ -16,7 +16,7 @@ onClickOutside(root, () => (open.value = false));
     <div ref="root" class="relative">
         <button
             type="button"
-            class="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium hover:bg-stone-100"
+            class="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium hover:bg-ground"
             :aria-label="t('common.language')"
             :aria-expanded="open"
             aria-haspopup="listbox"
@@ -26,15 +26,15 @@ onClickOutside(root, () => (open.value = false));
             <span class="uppercase">{{ current }}</span>
         </button>
         <Transition enter-active-class="transition duration-150" enter-from-class="opacity-0 scale-95" leave-active-class="transition duration-100" leave-to-class="opacity-0">
-            <ul v-if="open" role="listbox" class="absolute end-0 top-full z-50 mt-2 w-44 origin-top-right overflow-hidden rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-stone-100">
+            <ul v-if="open" role="listbox" class="absolute end-0 top-full z-50 mt-2 w-44 origin-top-right overflow-hidden rounded-media border border-line bg-surface p-1.5 shadow-lift">
                 <li v-for="locale in available" :key="locale.code" role="option" :aria-selected="locale.code === current">
                     <!-- Plain anchor: switching language is a full reload (lang/dir/fonts change). -->
                     <a
                         :href="locale.url"
                         :hreflang="locale.code"
                         :lang="locale.code"
-                        class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm hover:bg-stone-50"
-                        :class="locale.code === current ? 'font-semibold text-brand-700' : 'text-stone-700'"
+                        class="flex items-center justify-between rounded-control px-3 py-2.5 text-sm hover:bg-ground"
+                        :class="locale.code === current ? 'font-bold text-copper-deep' : 'text-ink'"
                     >
                         {{ locale.native }}
                         <Icon v-if="locale.code === current" name="check" class="size-4" />

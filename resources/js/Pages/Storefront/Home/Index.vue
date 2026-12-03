@@ -1,63 +1,66 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import BrandMarquee from '@/Components/Storefront/Home/BrandMarquee.vue';
-import CategoryRail from '@/Components/Storefront/Home/CategoryRail.vue';
+import { computed } from 'vue';
+import CategorySlider from '@/Components/Storefront/CategorySlider.vue';
+import ClosingCta from '@/Components/Storefront/Home/ClosingCta.vue';
+import CustomOrderBand from '@/Components/Storefront/Home/CustomOrderBand.vue';
+import FeatureTrio from '@/Components/Storefront/Home/FeatureTrio.vue';
 import HeroSection from '@/Components/Storefront/Home/HeroSection.vue';
-import OffersSection from '@/Components/Storefront/Home/OffersSection.vue';
-import ProductRailSection from '@/Components/Storefront/Home/ProductRailSection.vue';
-import SpotlightSection from '@/Components/Storefront/Home/SpotlightSection.vue';
-import UspStrip from '@/Components/Storefront/Home/UspStrip.vue';
-import ProductGrid from '@/Components/Storefront/ProductGrid.vue';
-import ScrollVelocity from '@/Components/Storefront/ScrollVelocity.vue';
-import SectionHeading from '@/Components/Storefront/SectionHeading.vue';
-import { revealOnScroll, useGsap } from '@/Composables/useMotion';
+import ProductSection from '@/Components/Storefront/Home/ProductSection.vue';
 import { useTrans } from '@/Composables/useTrans';
 import type { CategoryCard, ProductCard } from '@/types';
 
-/** Same sections as the original store, in the same order — editorial "soft pâtisserie" design (documentation/ui-ux-system.md). */
-defineProps<{
+/**
+ * Selk home, in the owner's section order (design spec 3.3): hero → features → categories → new arrivals →
+ * offers → featured → custom-order band → closing CTA. Product sections with no products are omitted, and the
+ * ground / white bands keep alternating over the sections that are actually shown.
+ */
+const props = defineProps<{
     hero: { title: string; subtitle: string; image: { src: string; srcset: string } | null };
-    brands: { id: number; name: string; url: string; logo: string | null }[];
     categories: CategoryCard[];
+    newArrivals: ProductCard[];
     featured: ProductCard[];
-    spotlight: { title: string; text: string | null; url: string; images: string[]; products: ProductCard[] } | null;
-    bestSellers: { is_sales_based: boolean; products: ProductCard[] };
     offers: ProductCard[];
 }>();
 
 const { t } = useTrans();
-const root = ref<HTMLElement | null>(null);
-useGsap(root, ({ root: el }) => revealOnScroll(el));
+
+const sections = computed(() =>
+    [
+        { key: 'new', title: t('storefront.new_arrivals'), products: props.newArrivals, link: route('storefront.shop', { sort: 'newest' }) },
+        { key: 'offers', title: t('storefront.on_sale_title'), products: props.offers, link: route('storefront.shop', { sale: 1 }) },
+        { key: 'featured', title: t('storefront.featured'), subtitle: t('storefront.featured_subtitle'), products: props.featured, link: route('storefront.shop') },
+    ]
+        .filter((section) => section.products.length > 0)
+        .map((section, i) => ({ ...section, tone: i % 2 === 0 ? ('ground' as const) : ('surface' as const) })),
+);
 </script>
 
 <template>
-    <div ref="root">
-        <HeroSection v-bind="hero" :brands-count="brands.length" :categories-count="categories.length" />
-        <UspStrip />
-        <BrandMarquee :brands="brands" />
-        <CategoryRail :categories="categories" />
+    <div>
+        <HeroSection v-bind="hero" />
+        <FeatureTrio />
 
-        <section class="container-store mt-20 lg:mt-24">
-            <SectionHeading
-                data-reveal
-                :title="t('storefront.featured')"
-                :link="route('storefront.shop')"
+        <section v-if="categories.length" class="container-store py-12 md:py-16 lg:py-18">
+            <CategorySlider
+                :title="t('storefront.shop_by_category')"
+                :categories="categories"
+                :link="route('storefront.categories')"
                 :link-label="t('storefront.view_all')"
             />
-            <ProductGrid :products="featured" reveal wide class="mt-8" />
         </section>
 
-        <ScrollVelocity :items="categories.slice(0, 10).map((c) => c.name)" class="mt-20 lg:mt-24" />
-
-        <SpotlightSection v-if="spotlight" :spotlight="spotlight" />
-
-        <ProductRailSection
-            :title="bestSellers.is_sales_based ? t('storefront.best_sellers') : t('storefront.picked_for_you')"
-            :products="bestSellers.products"
-            :link="route('storefront.shop')"
+        <ProductSection
+            v-for="section in sections"
+            :key="section.key"
+            :title="section.title"
+            :subtitle="section.subtitle"
+            :products="section.products"
+            :link="section.link"
             :link-label="t('storefront.view_all')"
+            :tone="section.tone"
         />
 
-        <OffersSection :products="offers" />
+        <CustomOrderBand />
+        <ClosingCta />
     </div>
 </template>

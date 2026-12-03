@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
-import CatalogFilters from '@/Components/Storefront/Catalog/CatalogFilters.vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
+import CategorySlider from '@/Components/Storefront/CategorySlider.vue';
 import Icon from '@/Components/Storefront/Icon.vue';
+import PageHeader from '@/Components/Storefront/PageHeader.vue';
 import Pagination from '@/Components/Storefront/Pagination.vue';
 import ProductGrid from '@/Components/Storefront/ProductGrid.vue';
-import { lockScroll } from '@/Composables/useMotion';
+import SelkRose from '@/Components/Storefront/SelkRose.vue';
 import { useTrans } from '@/Composables/useTrans';
-import type { Paginated, PaginationLink, ProductCard } from '@/types';
+import type { CategoryCard, Paginated, PaginationLink, ProductCard } from '@/types';
 import { filtersToQuery, type CatalogFacets, type CatalogFilterState } from '@/types/catalog';
 
+/**
+ * Shop / category / search listing in his layout (spec 3.4): header, category slider, count + sort, a 2–5 column
+ * grid and numbered pagination. No sidebar (no brands, and a price filter means nothing at one price).
+ * The brand route still renders here (unlinked).
+ */
 const props = defineProps<{
     products: Paginated<ProductCard> & { meta: { total: number; from: number | null; to: number | null; links: PaginationLink[] } };
     category: { name: string; description: string | null; url: string } | null;
@@ -20,129 +26,80 @@ const props = defineProps<{
 }>();
 
 const { t } = useTrans();
-const drawer = ref(false);
-watch(drawer, (open) => lockScroll(open));
+const loading = ref(false);
+const offStart = router.on('start', () => (loading.value = true));
+const offFinish = router.on('finish', () => (loading.value = false));
+onBeforeUnmount(() => {
+    offStart();
+    offFinish();
+});
 
 const baseUrl = computed(() => props.brand?.url ?? props.category?.url ?? route('storefront.shop'));
 const title = computed(() => props.brand?.name ?? props.category?.name ?? (props.filters.q ? t('storefront.results_for', { q: props.filters.q }) : t('storefront.shop')));
+const crumbs = computed(() => (props.category || props.brand || props.filters.q ? [{ name: t('storefront.shop'), url: route('storefront.shop') }, { name: title.value }] : [{ name: title.value }]));
+const categories = computed<CategoryCard[]>(() => props.facets.categories.map((c) => ({ id: c.id, name: c.name, url: c.url, image: c.image, products_count: c.count })));
+const empty = computed(() => props.products.data.length === 0);
 
 function apply(changes: Partial<CatalogFilterState>): void {
     router.get(baseUrl.value, filtersToQuery({ ...props.filters, ...changes }), { preserveState: true, preserveScroll: true });
 }
-
-/** Removable chips for every active filter. */
-const chips = computed(() => {
-    const f = props.filters;
-    const list: { key: string; label: string; clear: Partial<CatalogFilterState> }[] = [];
-    if (f.q) list.push({ key: 'q', label: `“${f.q}”`, clear: { q: null } });
-    f.brands.forEach((id) => {
-        const brand = props.facets.brands.find((b) => b.id === id);
-        if (brand) list.push({ key: `b${id}`, label: brand.name, clear: { brands: f.brands.filter((b) => b !== id) } });
-    });
-    if (f.price_min || f.price_max) list.push({ key: 'price', label: `${f.price_min ?? 0} – ${f.price_max ?? '∞'} ₪`, clear: { price_min: null, price_max: null } });
-    if (f.in_stock) list.push({ key: 'stock', label: t('storefront.in_stock_only'), clear: { in_stock: false } });
-    if (f.sale) list.push({ key: 'sale', label: t('storefront.on_sale_only'), clear: { sale: false } });
-    return list;
-});
-
-const clearAll = () => apply({ q: null, brands: [], price_min: null, price_max: null, in_stock: false, sale: false });
 </script>
 
 <template>
     <div>
-        <!-- Page banner -->
-        <div class="border-b border-stone-200/70 bg-gradient-to-b from-brand-50 to-cream">
-            <div class="container-store py-8 lg:py-10">
-                <nav class="text-sm text-stone-500" aria-label="Breadcrumb">
-                    <Link :href="route('storefront.home')" class="hover:text-cocoa">{{ t('common.home') }}</Link>
-                    <span class="mx-2">/</span>
-                    <template v-if="brand"><Link :href="route('storefront.brands')" class="hover:text-cocoa">{{ t('storefront.brands') }}</Link><span class="mx-2">/</span></template>
-                    <span class="text-cocoa">{{ title }}</span>
-                </nav>
-                <header class="mt-3 flex items-center gap-4">
-                    <img v-if="brand?.logo" :src="brand.logo" :alt="brand.name" class="size-16 rounded-2xl bg-white object-contain p-1.5 ring-1 ring-stone-200" />
-                    <h1 class="text-2xl font-extrabold tracking-tight text-cocoa sm:text-4xl">{{ title }}</h1>
-                </header>
+        <PageHeader :title="title" :description="category?.description ?? brand?.description ?? null" :crumbs="crumbs" />
+
+        <div class="container-store">
+            <div v-if="categories.length && !(filters.q && empty)" class="mt-7">
+                <CategorySlider :title="t('storefront.shop_by_category')" :categories="categories" :current-url="category?.url ?? null" as="h2" />
             </div>
-        </div>
 
-        <div class="container-store py-8">
-            <div class="grid gap-8 lg:grid-cols-[15.5rem_1fr]">
-                <!-- Sidebar (desktop) -->
-                <aside class="hidden lg:block">
-                    <div class="sticky top-36">
-                        <CatalogFilters :facets="facets" :filters="filters" :active-category-url="category?.url ?? null" @change="apply" />
-                    </div>
-                </aside>
-
-                <div class="min-w-0">
-                    <!-- Toolbar -->
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <p class="text-sm text-stone-500">
-                            {{ t('storefront.showing_results', { from: products.meta.from ?? 0, to: products.meta.to ?? 0, total: products.meta.total }) }}
-                        </p>
-                        <div class="flex items-center gap-2">
-                            <button type="button" class="chip h-10 gap-2 lg:hidden" @click="drawer = true">
-                                <Icon name="menu" class="size-4" /> {{ t('storefront.filters') }}
-                                <span v-if="chips.length" class="rounded-full bg-brand-600 px-1.5 text-[11px] font-bold text-white">{{ chips.length }}</span>
-                            </button>
-                            <label class="sr-only" for="sort">{{ t('storefront.sort') }}</label>
-                            <select
-                                id="sort"
-                                class="h-10 rounded-full border-0 bg-white ps-5 pe-10 text-sm font-medium text-cocoa ring-1 ring-stone-200 focus:ring-2 focus:ring-brand-500"
-                                :value="filters.sort"
-                                @change="apply({ sort: ($event.target as HTMLSelectElement).value })"
-                            >
-                                <option v-for="sort in sorts" :key="sort" :value="sort">{{ t(`storefront.sort_${sort}`) }}</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div v-if="chips.length" class="mt-4 flex flex-wrap gap-1.5">
-                        <button
-                            v-for="chip in chips"
-                            :key="chip.key"
-                            type="button"
-                            class="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100"
-                            @click="apply(chip.clear)"
-                        >
-                            {{ chip.label }} <Icon name="close" class="size-3.5" />
-                        </button>
-                        <button v-if="chips.length > 1" type="button" class="h-8 px-2 text-xs font-semibold text-stone-500 hover:text-cocoa hover:underline" @click="clearAll">
-                            {{ t('storefront.clear_filters') }}
-                        </button>
-                    </div>
-
-                    <ProductGrid v-if="products.data.length" :products="products.data" :priority-count="6" with-sidebar class="mt-6" />
-                    <div v-else class="py-24 text-center">
-                        <p class="text-stone-500">{{ t('storefront.empty_category') }}</p>
-                        <button v-if="chips.length" type="button" class="btn-ghost mt-6" @click="clearAll">{{ t('storefront.clear_filters') }}</button>
-                    </div>
-
-                    <Pagination :links="products.meta.links" class="mt-12" />
+            <div class="mt-10 mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-sm text-muted" role="status">
+                        {{ t('storefront.showing_results', { from: products.meta.from ?? 0, to: products.meta.to ?? 0, total: products.meta.total }) }}
+                    </p>
+                    <button v-if="filters.q" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full bg-ground px-3.5 text-sm text-ink hover:text-copper-deep" :aria-label="t('storefront.clear_search', { q: filters.q })" @click="apply({ q: null })">
+                        «{{ filters.q }}» <Icon name="close" class="size-3.5" />
+                    </button>
+                    <button v-if="filters.sale" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full bg-ground px-3.5 text-sm text-ink hover:text-copper-deep" @click="apply({ sale: false })">
+                        {{ t('storefront.on_sale_only') }} <Icon name="close" class="size-3.5" />
+                    </button>
+                </div>
+                <div v-if="!empty" class="relative">
+                    <label class="sr-only" for="sort">{{ t('storefront.sort_label') }}</label>
+                    <select
+                        id="sort"
+                        class="h-11 appearance-none rounded-control border border-line bg-surface ps-3.5 pe-10 text-sm text-ink focus:border-copper focus:ring-3 focus:ring-copper/16 focus:outline-none"
+                        :value="filters.sort"
+                        @change="apply({ sort: ($event.target as HTMLSelectElement).value })"
+                    >
+                        <option v-for="sort in sorts" :key="sort" :value="sort">{{ t(`storefront.sort_${sort}`) }}</option>
+                    </select>
+                    <Icon name="chevron" class="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 rotate-90 text-muted" />
                 </div>
             </div>
-        </div>
 
-        <!-- Filters drawer (mobile) -->
-        <Teleport to="body">
-            <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0" leave-active-class="transition-opacity duration-150" leave-to-class="opacity-0">
-                <div v-if="drawer" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm lg:hidden" @click="drawer = false" />
-            </Transition>
-            <Transition enter-active-class="transition-transform duration-300" enter-from-class="translate-y-full" leave-active-class="transition-transform duration-200" leave-to-class="translate-y-full">
-                <div v-if="drawer" class="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col rounded-t-3xl bg-cream shadow-2xl lg:hidden" role="dialog" aria-modal="true" :aria-label="t('storefront.filters')">
-                    <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
-                        <span class="font-bold text-cocoa">{{ t('storefront.filters') }}</span>
-                        <button type="button" class="inline-flex size-10 items-center justify-center rounded-full hover:bg-stone-100" :aria-label="t('common.close')" @click="drawer = false"><Icon name="close" class="size-5" /></button>
+            <div v-if="!empty" :class="['transition-opacity duration-200', loading && 'opacity-60']" :aria-busy="loading">
+                <ProductGrid :products="products.data" :priority-count="4" dense :hide-category="!!category" />
+                <Pagination :links="products.meta.links" class="mt-12" />
+            </div>
+
+            <div v-else class="flex flex-col items-center py-20 text-center">
+                <SelkRose class="h-16 w-auto text-copper opacity-55" />
+                <template v-if="filters.q">
+                    <p class="mt-4 text-base font-bold text-ink">{{ t('storefront.no_results_for', { q: filters.q }) }}</p>
+                    <p class="mt-2 text-muted">{{ t('storefront.no_results_hint') }}</p>
+                    <p v-if="categories.length" class="mt-8 text-sm font-bold text-muted">{{ t('storefront.maybe_looking_for') }}</p>
+                    <div v-if="categories.length" class="mt-3 flex max-w-2xl flex-wrap justify-center gap-2">
+                        <Link v-for="c in categories" :key="c.id" :href="c.url" class="chip">{{ c.name }}</Link>
                     </div>
-                    <div class="overflow-y-auto px-5 py-5" data-lenis-prevent>
-                        <CatalogFilters :facets="facets" :filters="filters" :active-category-url="category?.url ?? null" @change="apply" />
-                    </div>
-                    <div class="border-t border-stone-200 p-4">
-                        <button type="button" class="btn-primary h-12 w-full" @click="drawer = false">{{ t('storefront.products_count', { count: products.meta.total }) }}</button>
-                    </div>
-                </div>
-            </Transition>
-        </Teleport>
+                </template>
+                <template v-else>
+                    <p class="mt-4 text-base text-ink">{{ t('storefront.empty_category') }}</p>
+                    <Link :href="route('storefront.shop')" class="btn-secondary mt-6">{{ t('storefront.browse_all') }}</Link>
+                </template>
+            </div>
+        </div>
     </div>
 </template>

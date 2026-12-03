@@ -1,3 +1,5 @@
+import type { Image } from '@/types';
+
 export interface CatalogFilterState {
     q: string | null;
     sort: string;
@@ -9,7 +11,7 @@ export interface CatalogFilterState {
 }
 
 export interface CatalogFacets {
-    categories: { id: number; name: string; url: string; count: number }[];
+    categories: { id: number; name: string; url: string; count: number; image: Image | null }[];
     brands: { id: number; name: string; count: number }[];
 }
 

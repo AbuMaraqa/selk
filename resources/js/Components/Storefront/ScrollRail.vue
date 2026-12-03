@@ -1,50 +1,61 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import Icon from '@/Components/Storefront/Icon.vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useLocale } from '@/Composables/useLocale';
-import { useTrans } from '@/Composables/useTrans';
 
 /**
- * Native horizontal scroller (scroll-snap, touch/trackpad friendly, zero JS dependency) with
- * RTL-aware previous/next buttons. Items are passed in the default slot.
+ * Native horizontal scroller (scroll-snap, touch/trackpad friendly, no slider library). It renders no controls:
+ * the section heading shows the arrows (his rule: arrows sit in the header, never on top of cards) through the
+ * exposed `prev` / `next` / `atStart` / `atEnd` / `overflowing`. RTL-aware.
  */
-withDefaults(defineProps<{ label: string; tone?: 'light' | 'dark' }>(), { tone: 'light' });
+defineProps<{ label: string }>();
 const track = ref<HTMLElement | null>(null);
 const { isRtl } = useLocale();
-const { t } = useTrans();
+
+const atStart = ref(true);
+const atEnd = ref(true);
+const overflowing = ref(false);
+
+function measure(): void {
+    const el = track.value;
+    if (!el) return;
+    // In RTL scrollLeft runs from 0 towards negative values.
+    const offset = Math.abs(el.scrollLeft);
+    overflowing.value = el.scrollWidth - el.clientWidth > 2;
+    atStart.value = offset < 2;
+    atEnd.value = offset + el.clientWidth >= el.scrollWidth - 2;
+}
 
 function scroll(direction: 1 | -1): void {
-    if (!track.value) return;
-    const amount = track.value.clientWidth * 0.85 * direction;
-    track.value.scrollBy({ left: isRtl.value ? -amount : amount, behavior: 'smooth' });
+    const el = track.value;
+    if (!el) return;
+    const amount = el.clientWidth * 0.85 * direction;
+    el.scrollBy({ left: isRtl.value ? -amount : amount, behavior: 'smooth' });
 }
+const prev = () => scroll(-1);
+const next = () => scroll(1);
+
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+    measure();
+    if (typeof ResizeObserver !== 'undefined' && track.value) {
+        observer = new ResizeObserver(measure);
+        observer.observe(track.value);
+    }
+});
+onBeforeUnmount(() => observer?.disconnect());
+
+defineExpose({ prev, next, atStart, atEnd, overflowing });
 </script>
 
 <template>
-    <div class="relative">
-        <div
-            ref="track"
-            class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-4 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden"
-            role="region"
-            :aria-label="label"
-            tabindex="0"
-        >
-            <slot />
-        </div>
-        <div class="mt-2 hidden justify-end gap-2 md:flex">
-            <button
-                v-for="dir in [-1, 1] as const"
-                :key="dir"
-                type="button"
-                :aria-label="dir === -1 ? t('storefront.scroll_prev') : t('storefront.scroll_next')"
-                :class="[
-                    'inline-flex size-11 items-center justify-center rounded-full ring-1 transition',
-                    tone === 'dark' ? 'text-white ring-white/25 hover:bg-white/10' : 'bg-white text-cocoa ring-hairline hover:bg-sand',
-                ]"
-                @click="scroll(dir)"
-            >
-                <Icon name="chevron" :class="['size-5', dir === -1 ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180']" />
-            </button>
-        </div>
+    <div
+        ref="track"
+        class="-mx-5 flex snap-x snap-mandatory overflow-x-auto scroll-smooth px-5 pb-2 [scrollbar-width:none] lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden"
+        role="region"
+        :aria-label="label"
+        tabindex="0"
+        @scroll.passive="measure"
+    >
+        <slot />
     </div>
 </template>

@@ -6,16 +6,13 @@ import { useTrans } from '@/Composables/useTrans';
 import type { PaginationLink } from '@/types';
 
 /**
- * Quiet pagination: "previous" / "next" with arrows and a short window of pages (1 … 4 5 6 … 22) instead of
- * Laravel's ten-plus circles. Phones show "Page 4 of 22" between the arrows. Built from the paginator's `links`
+ * His numbered pagination (spec 3.4): 44px squares, current in ink, chevrons that mirror in RTL, and a short window
+ * of pages (1 … 4 5 6 … 22) instead of Laravel's ten-plus links. Built from the paginator's `links`
  * (works with both plain and API-resource paginators); page URLs keep every other query parameter (filters, sort).
  * A new page opens at the top (no preserve-scroll: keeping the offset left shoppers looking at the footer).
  */
 const props = defineProps<{ links: PaginationLink[] }>();
 const { t } = useTrans();
-
-/** Laravel labels prev/next with HTML entities ("&laquo; Previous"); strip them. */
-const clean = (raw: string) => raw.replace(/&laquo;|&raquo;/g, '').trim();
 
 const prev = computed(() => props.links[0]);
 const next = computed(() => props.links[props.links.length - 1]);
@@ -51,48 +48,27 @@ const pages = computed<(number | null)[]>(() => {
     return out;
 });
 
-const edge = 'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition';
+const item =
+    'inline-flex h-11 min-w-11 items-center justify-center rounded-media border px-2 text-sm tabular-nums transition-colors duration-200';
+const idle = `${item} border-line bg-surface text-ink hover:border-ink hover:bg-ink hover:text-white`;
 </script>
 
 <template>
-    <nav v-if="last > 1" class="flex items-center justify-between gap-3 sm:justify-center sm:gap-6" :aria-label="t('storefront.page_of', { current, last })">
-        <Link v-if="prev?.url" :href="prev.url" rel="prev" :class="[edge, 'text-cocoa hover:bg-sand']">
-            <Icon name="arrow" class="size-4 rotate-180 rtl:rotate-0" />
-            {{ clean(prev.label) }}
+    <nav v-if="last > 1" class="flex flex-wrap items-center justify-center gap-2" :aria-label="t('storefront.pagination')">
+        <Link v-if="prev?.url" :href="prev.url" rel="prev" :class="idle" :aria-label="t('storefront.previous_page')">
+            <Icon name="chevron" class="size-4.5 rotate-180 rtl:rotate-0" />
         </Link>
-        <span v-else :class="[edge, 'text-stone-300']" aria-hidden="true">
-            <Icon name="arrow" class="size-4 rotate-180 rtl:rotate-0" />
-            {{ clean(prev?.label ?? '') }}
-        </span>
+        <span v-else :class="[item, 'border-line text-line-strong']" aria-hidden="true"><Icon name="chevron" class="size-4.5 rotate-180 rtl:rotate-0" /></span>
 
-        <ol class="hidden items-center gap-1 sm:flex">
-            <li v-for="(page, i) in pages" :key="i">
-                <span v-if="page === null" class="inline-flex size-10 items-end justify-center pb-2 text-stone-400" aria-hidden="true">…</span>
-                <span
-                    v-else-if="page === current"
-                    class="inline-flex size-10 items-center justify-center rounded-full bg-cocoa text-sm font-bold text-white tabular-nums"
-                    aria-current="page"
-                >
-                    {{ page }}
-                </span>
-                <Link
-                    v-else
-                    :href="urlFor(page) ?? '#'"
-                    class="inline-flex size-10 items-center justify-center rounded-full text-sm font-medium text-stone-600 tabular-nums transition hover:bg-sand hover:text-cocoa"
-                >
-                    {{ page }}
-                </Link>
-            </li>
-        </ol>
-        <p class="text-sm text-stone-500 tabular-nums sm:hidden">{{ t('storefront.page_of', { current, last }) }}</p>
+        <template v-for="(page, i) in pages" :key="i">
+            <span v-if="page === null" class="inline-flex h-11 w-6 items-end justify-center pb-2 text-muted" aria-hidden="true">…</span>
+            <span v-else-if="page === current" :class="[item, 'border-ink bg-ink font-bold text-white']" aria-current="page">{{ page }}</span>
+            <Link v-else :href="urlFor(page) ?? '#'" :class="idle" :aria-label="t('storefront.page_n', { page })">{{ page }}</Link>
+        </template>
 
-        <Link v-if="next?.url" :href="next.url" rel="next" :class="[edge, 'bg-cocoa text-white hover:bg-brand-800']">
-            {{ clean(next.label) }}
-            <Icon name="arrow" class="size-4 rtl:-scale-x-100" />
+        <Link v-if="next?.url" :href="next.url" rel="next" :class="idle" :aria-label="t('storefront.next_page')">
+            <Icon name="chevron" class="size-4.5 rtl:rotate-180" />
         </Link>
-        <span v-else :class="[edge, 'text-stone-300']" aria-hidden="true">
-            {{ clean(next?.label ?? '') }}
-            <Icon name="arrow" class="size-4 rtl:-scale-x-100" />
-        </span>
+        <span v-else :class="[item, 'border-line text-line-strong']" aria-hidden="true"><Icon name="chevron" class="size-4.5 rtl:rotate-180" /></span>
     </nav>
 </template>

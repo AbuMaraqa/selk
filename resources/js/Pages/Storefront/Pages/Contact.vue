@@ -1,65 +1,90 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import Icon from '@/Components/Storefront/Icon.vue';
+import PageHeader from '@/Components/Storefront/PageHeader.vue';
 import SocialIcon from '@/Components/Storefront/SocialIcon.vue';
 import StoreLocations from '@/Components/Storefront/StoreLocations.vue';
 import { useTrans } from '@/Composables/useTrans';
 import type { PhoneLine, StoreLocation } from '@/types';
 
-defineProps<{
+/**
+ * "تواصل معنا", his layout (spec 3.11): ground header band, three service blocks, then the channels. WhatsApp is
+ * the primary channel; phone, e-mail, socials and branches appear only when configured. The "اكتب لنا" form is
+ * deferred (no contact-message endpoint in phase 1).
+ */
+const props = defineProps<{
     contact: { phone_lines: PhoneLine[]; whatsapp: string | null; email: string | null; locations: StoreLocation[]; social: Record<string, string> };
 }>();
 const { t } = useTrans();
 const display = (number: string) => number.replace(/^\+97[02]/, '0');
+const whatsappUrl = computed(() => (props.contact.whatsapp ? `https://wa.me/${props.contact.whatsapp}?text=${encodeURIComponent(t('storefront.whatsapp_message_general'))}` : null));
+const blocks = ['custom', 'status', 'returns'] as const;
+/** Phone lines that are not just the WhatsApp number again. */
+const phones = computed(() => props.contact.phone_lines.filter((line) => line.number.replace(/\D/g, '') !== (props.contact.whatsapp ?? '').replace(/\D/g, '')));
 </script>
 
 <template>
     <div>
-        <div class="border-b border-stone-200/70 bg-gradient-to-b from-brand-50 to-cream">
-            <div class="container-store py-12 text-center">
-                <h1 class="text-3xl font-extrabold text-cocoa sm:text-5xl">{{ t('storefront.contact_us') }}</h1>
-                <p class="mx-auto mt-4 max-w-xl text-lg text-stone-600">{{ t('storefront.contact_intro') }}</p>
-            </div>
+        <PageHeader :title="t('storefront.contact_us')" tone="ground">
+            <p class="mt-4 max-w-[60ch] text-lg leading-[1.85] text-muted">{{ t('storefront.contact_intro') }}</p>
+        </PageHeader>
+
+        <div class="container-store grid gap-9 py-11 lg:grid-cols-3">
+            <section v-for="block in blocks" :key="block" class="border-t border-line pt-6">
+                <h2 class="text-lg font-bold text-ink">{{ t(`storefront.contact_${block}_title`) }}</h2>
+                <p class="mt-2 text-base leading-[1.8] text-muted">
+                    {{ t(`storefront.contact_${block}_text`) }}
+                    <Link v-if="block === 'returns' && route().has('storefront.returns')" :href="route('storefront.returns')" class="text-copper-deep underline underline-offset-2">
+                        {{ t('storefront.returns_title') }}
+                    </Link>
+                </p>
+            </section>
         </div>
 
-        <div class="container-store grid gap-5 py-12 md:grid-cols-3">
-            <a v-if="contact.whatsapp" :href="`https://wa.me/${contact.whatsapp}`" target="_blank" rel="noopener" class="group rounded-3xl bg-whatsapp p-7 text-white transition hover:-translate-y-1 hover:shadow-lift">
-                <SocialIcon name="whatsapp" class="size-10" />
-                <p class="mt-5 text-xl font-bold">{{ t('common.whatsapp_us') }}</p>
-                <p class="mt-1 text-white/90" dir="ltr">+{{ contact.whatsapp }}</p>
-            </a>
-
-            <div class="rounded-3xl bg-white p-7 ring-1 ring-stone-200/70">
-                <SocialIcon name="phone" class="size-9 text-brand-600" />
-                <p class="mt-5 text-xl font-bold text-cocoa">{{ t('storefront.call_us') }}</p>
-                <ul class="mt-3 space-y-3">
-                    <li v-for="line in contact.phone_lines" :key="line.number">
-                        <span v-if="line.label" class="block text-sm text-stone-600">{{ line.label }}</span>
-                        <a :href="`tel:${line.number}`" class="font-bold text-cocoa tabular-nums hover:text-brand-700" dir="ltr">{{ display(line.number) }}</a>
-                    </li>
-                </ul>
+        <div class="container-store">
+            <div v-if="whatsappUrl" class="flex flex-col items-start gap-2">
+                <a :href="whatsappUrl" target="_blank" rel="noopener" class="btn-whatsapp h-13 px-8 text-base">
+                    <SocialIcon name="whatsapp" class="size-5" />
+                    {{ t('storefront.whatsapp_us') }}
+                </a>
+                <bdi dir="ltr" class="text-caption text-muted tabular-nums">+{{ contact.whatsapp }}</bdi>
             </div>
 
-            <div class="rounded-3xl bg-cocoa p-7 text-white">
-                <p class="text-xl font-bold">{{ t('storefront.follow_us') }}</p>
-                <div class="mt-5 flex flex-wrap gap-3">
-                    <a
-                        v-for="(url, network) in contact.social"
-                        :key="network"
-                        :href="url"
-                        target="_blank"
-                        rel="noopener"
-                        :aria-label="String(network)"
-                        class="inline-flex size-12 items-center justify-center rounded-2xl bg-white/10 text-[#e4cfa3] transition hover:bg-white/20 hover:text-white"
-                    >
-                        <SocialIcon :name="String(network)" class="size-5" />
+            <ul v-if="phones.length || contact.email" class="mt-8 grid gap-3">
+                <li v-for="line in phones" :key="line.number">
+                    <a :href="`tel:${line.number}`" class="inline-flex items-center gap-2.5 text-base text-ink hover:text-copper-deep">
+                        <SocialIcon name="phone" class="size-5 text-copper-deep" />
+                        <span v-if="line.label">{{ line.label }}:</span>
+                        <bdi dir="ltr" class="font-bold tabular-nums">{{ display(line.number) }}</bdi>
                     </a>
-                </div>
-                <p v-if="contact.email" class="mt-6 text-white/80"><a :href="`mailto:${contact.email}`" class="hover:text-white">{{ contact.email }}</a></p>
-            </div>
-        </div>
+                </li>
+                <li v-if="contact.email">
+                    <a :href="`mailto:${contact.email}`" class="inline-flex items-center gap-2.5 text-base text-ink hover:text-copper-deep">
+                        <Icon name="chat" class="size-5 text-copper-deep" />
+                        <bdi dir="ltr">{{ contact.email }}</bdi>
+                    </a>
+                </li>
+            </ul>
 
-        <section v-if="contact.locations.length" class="container-store pb-16">
-            <h2 class="mb-5 text-2xl font-extrabold text-cocoa">{{ t('storefront.our_branches') }}</h2>
-            <StoreLocations :locations="contact.locations" />
-        </section>
+            <div v-if="Object.keys(contact.social).length" class="mt-6 flex gap-2">
+                <a
+                    v-for="(url, network) in contact.social"
+                    :key="network"
+                    :href="url"
+                    target="_blank"
+                    rel="noopener"
+                    :aria-label="String(network)"
+                    class="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink hover:border-copper hover:text-copper-deep"
+                >
+                    <SocialIcon :name="String(network)" class="size-5" />
+                </a>
+            </div>
+
+            <section v-if="contact.locations.length" class="mt-14">
+                <h2 class="rule-copper text-section text-ink">{{ t('storefront.our_branches') }}</h2>
+                <StoreLocations :locations="contact.locations" class="mt-6" />
+            </section>
+        </div>
     </div>
 </template>

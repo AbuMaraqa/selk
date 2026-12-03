@@ -30,7 +30,7 @@ const props = withDefaults(
             :class="props.imgClass"
         />
     </picture>
-    <div v-else :class="['flex items-center justify-center bg-stone-100 text-stone-300', props.imgClass]" aria-hidden="true">
+    <div v-else :class="['flex items-center justify-center bg-ground text-line-strong', props.imgClass]" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="size-1/3 max-h-16" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="3" y="3" width="18" height="18" rx="3" />
             <circle cx="9" cy="9" r="2" />

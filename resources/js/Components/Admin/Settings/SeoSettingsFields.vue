@@ -41,7 +41,7 @@ const dirFor = (l: string) => (l === 'en' ? 'ltr' : 'rtl');
     <p class="-mt-3 text-xs text-muted-foreground">{{ t('seo.verification_help') }}</p>
     <div class="grid gap-5 md:grid-cols-3">
         <FormField id="tw" :label="t('seo.twitter_username')" error-key="twitter_username">
-            <input id="tw" v-model="form.twitter_username" class="kt-input" dir="ltr" maxlength="16" placeholder="@ovalete" />
+            <input id="tw" v-model="form.twitter_username" class="kt-input" dir="ltr" maxlength="16" placeholder="@username" />
         </FormField>
         <FormField id="gv" :label="t('seo.google_verification')" error-key="google_verification">
             <input id="gv" v-model="form.google_verification" class="kt-input font-mono text-xs" dir="ltr" maxlength="100" />

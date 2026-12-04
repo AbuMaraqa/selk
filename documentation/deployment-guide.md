@@ -7,7 +7,7 @@ PHP 8.4 (ext: gd with WebP+AVIF, intl, exif, pdo_mysql, redis, sodium, zip), Com
 ```
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://ovaletestore.com
+APP_URL=https://yazeed.maraqatech.com   (Selk; replace with the final domain)
 APP_LOCALE=ar
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true

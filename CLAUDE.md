@@ -1,4 +1,6 @@
-# OVALETE STORE — Development Rules
+# SELK STORE (سلك) — Development Rules
+
+Selk = florist / wire-craft store for yazeed.maraqatech.com. Platform cloned from the Ovalete Store project on 2026-12-02. This repo has NO git remote — never push it to the Ovalete repository. Initiative docs: `docs/org/selk-store/`.
 
 Laravel 13 + Inertia v3 + Vue 3 (TypeScript, Composition API) + Tailwind 4 + Metronic 9.5 (KTUI) admin.
 Multilingual: **ar (default, RTL)**, en (LTR), he (RTL). Currency: ILS (stored in agorot).
@@ -7,7 +9,8 @@ Multilingual: **ar (default, RTL)**, en (LTR), he (RTL). Currency: ILS (stored i
 - `composer dev` — server + queue + vite
 - `php artisan test` (Pest) · `vendor/bin/pint` · `vendor/bin/phpstan analyse`
 - `npm run build` · `npx vue-tsc --noEmit` (type check)
-- `php artisan woo:inspect | woo:migrate [--images] [--dry-run] | woo:verify`
+- Selk catalog source = WordPress dump: `php artisan wp:import-dump {sqlite} [--dry-run]` → `wp:verify-dump` (source `c:\xampp\htdocs\projects\yazeed-source\yazeed_wp.sqlite`, images via `WOO_UPLOADS_PATH`), then `catalog:export-seed` to refresh `database/data/catalog/*.json`. After `migrate:fresh --seed` run `queue:work --stop-when-empty` and `woo:import-home-assets` (logo, favicon, hero).
+- Legacy Ovalete Woo Store-API commands (not used for Selk): `woo:inspect | woo:migrate | woo:verify`
 - `php artisan woo:export-orders` → `db:seed --class=OrderSeeder` → `woo:verify-orders` (orders file holds customer data: git-ignored)
 - `php artisan sitemap:generate` · `php artisan branding:icons` · `php artisan invoices:backfill`
 - `php artisan woo:export-customers` → `db:seed --class=CustomerSeeder` (before OrderSeeder; personal data: git-ignored)
@@ -50,5 +53,5 @@ Multilingual: **ar (default, RTL)**, en (LTR), he (RTL). Currency: ILS (stored i
 - Uploads: FormRequest with `mimes`, `max`, `dimensions`; media library stores with generated names.
 
 ## Quality gates (before saying "done")
-Run tests + pint + build. Report real output. Never claim a migration result without `woo:verify` output.
+Run tests + pint + build. Report real output. Never claim a migration result without `wp:verify-dump` output.
 Keep `documentation/*.md` updated with each milestone.

@@ -6,7 +6,8 @@ import ScrollRail from '@/Components/Storefront/ScrollRail.vue';
 import SectionHeading from '@/Components/Storefront/SectionHeading.vue';
 import type { ProductCard as ProductCardType } from '@/types';
 
-/** A home product band (new arrivals / offers / featured): heading + snap rail, 2 / 3 / 4 cards. Spec 3.3.6. */
+/** A home product band (new arrivals / offers / featured): heading + snap rail. Phones: his 62% slides (peek);
+ *  sm/md: exactly 3 cards; lg+: exactly 4 (design ruling m3: no sliced card). Spec 3.3.6. */
 withDefaults(defineProps<{ title: string; subtitle?: string; products: ProductCardType[]; link?: string; linkLabel?: string; tone?: 'surface' | 'ground' }>(), {
     subtitle: undefined,
     link: undefined,
@@ -23,7 +24,7 @@ const rail = ref<InstanceType<typeof ScrollRail> | null>(null);
                 <template #tools><RailArrows :rail="rail" /></template>
             </SectionHeading>
             <ScrollRail ref="rail" :label="title" class="mt-4 gap-3 pt-1 md:mt-6 md:gap-5">
-                <div v-for="product in products" :key="product.id" class="flex w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23.5%]">
+                <div v-for="product in products" :key="product.id" class="flex w-[62%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/3)] md:w-[calc((100%_-_2.5rem)/3)] lg:w-[calc((100%_-_3.75rem)/4)]">
                     <ProductCard :product="product" />
                 </div>
             </ScrollRail>

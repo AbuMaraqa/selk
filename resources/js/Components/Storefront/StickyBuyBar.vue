@@ -44,7 +44,14 @@ onBeforeUnmount(() => {
                     </p>
                     <p class="text-lg font-bold text-ink tabular-nums" dir="ltr">{{ price }}</p>
                 </div>
-                <button type="button" class="btn-primary h-12 flex-1 text-base shadow-none" :disabled="disabled || adding" :aria-busy="adding" @click="emit('add')">
+                <button
+                    type="button"
+                    class="btn-primary h-12 flex-1 text-base shadow-none aria-disabled:cursor-progress"
+                    :disabled="disabled"
+                    :aria-disabled="adding || undefined"
+                    :aria-busy="adding"
+                    @click="!adding && emit('add')"
+                >
                     <span v-if="adding" class="size-4 animate-spin rounded-full border-2 border-white border-e-transparent" aria-hidden="true" />
                     {{ label }}
                 </button>

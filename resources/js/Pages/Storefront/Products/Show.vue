@@ -12,6 +12,7 @@ import StickyBuyBar from '@/Components/Storefront/StickyBuyBar.vue';
 import VariantPicker from '@/Components/Storefront/VariantPicker.vue';
 import { useAddedToCart } from '@/Composables/useAddedToCart';
 import { useColorQuery } from '@/Composables/useColorQuery';
+import { useContentLang } from '@/Composables/useContentLang';
 import { useTrans } from '@/Composables/useTrans';
 import { useVariantSelection } from '@/Composables/useVariantSelection';
 import type { ProductCard } from '@/types';
@@ -23,6 +24,8 @@ const props = defineProps<{ product: ProductDetail; breadcrumbs: { name: string;
 
 const { t } = useTrans();
 const added = useAddedToCart();
+const langOf = useContentLang();
+const productLang = computed(() => langOf(props.product.content_locale));
 const { variationAttributes, selected, variant, isAvailable, select } = useVariantSelection(props.product.attributes, props.product.variants);
 const pickers = computed(() => props.product.attributes.filter((a) => a.used_for_variations));
 const infoAttributes = computed(() => props.product.attributes.filter((a) => !a.used_for_variations));
@@ -57,7 +60,7 @@ const buyLabel = computed(() => {
 
 function addToCart(): void {
     const chosen = variant.value;
-    if (!chosen?.purchasable) return;
+    if (!chosen?.purchasable || adding.value) return;
     const qty = quantity.value;
     router.post(
         route('storefront.cart.store'),
@@ -82,17 +85,17 @@ function addToCart(): void {
     <div class="container-store py-8 lg:py-12">
         <Breadcrumbs :items="breadcrumbs" />
 
-        <div class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+        <div class="mt-6 grid items-start gap-8 md:grid-cols-2 lg:gap-12">
             <ProductGallery :images="galleryImages" :name="product.name" />
 
-            <section class="lg:sticky lg:top-28" :aria-label="product.name">
-                <Link v-if="product.category" :href="product.category.url" class="text-caption font-medium text-copper-deep hover:underline">{{ product.category.name }}</Link>
-                <h1 class="mt-2 text-product text-ink">{{ product.name }}</h1>
+            <section class="md:sticky md:top-28" :aria-label="product.name">
+                <Link v-if="product.category" :href="product.category.url" :lang="langOf(product.category.content_locale)" class="text-caption font-medium text-copper-deep hover:underline">{{ product.category.name }}</Link>
+                <h1 :lang="productLang" class="mt-2 text-product text-ink">{{ product.name }}</h1>
 
                 <ProductPriceBlock :variant="variant ?? null" :placeholder="colorAttribute ? t('storefront.choose_color') : undefined" />
 
                 <!-- Sanitized on write (App\Support\RichText) -->
-                <div v-if="product.short_description" class="rich-text mt-5" v-html="product.short_description" />
+                <div v-if="product.short_description" :lang="productLang" class="rich-text mt-5" v-html="product.short_description" />
 
                 <hr class="my-6 border-line" />
 
@@ -128,7 +131,7 @@ function addToCart(): void {
         <section v-if="product.description" class="mt-16 max-w-[68ch]">
             <h2 class="rule-copper text-section text-ink">{{ t('storefront.description') }}</h2>
             <!-- Sanitized on write (App\Support\RichText) -->
-            <div class="rich-text mt-5" v-html="product.description" />
+            <div :lang="productLang" class="rich-text mt-5" v-html="product.description" />
         </section>
 
         <section v-if="infoAttributes.length" class="mt-16 max-w-[68ch]">
@@ -143,7 +146,8 @@ function addToCart(): void {
             </table>
         </section>
 
-        <section class="mt-20">
+        <!-- Hidden once loaded and empty; four cards at most (design ruling D-FE8). -->
+        <section v-if="related === undefined || related.length" class="mt-20">
             <SectionHeading :title="t('storefront.related_products')" />
             <Deferred data="related">
                 <template #fallback>
@@ -155,8 +159,7 @@ function addToCart(): void {
                         </div>
                     </div>
                 </template>
-                <ProductGrid v-if="related?.length" :products="related" class="mt-6" />
-                <p v-else class="mt-6 text-muted">{{ t('storefront.no_related') }}</p>
+                <ProductGrid :products="(related ?? []).slice(0, 4)" class="mt-6" />
             </Deferred>
         </section>
 

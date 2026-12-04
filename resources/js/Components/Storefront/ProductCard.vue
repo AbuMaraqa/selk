@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import ResponsiveImage from '@/Components/Common/ResponsiveImage.vue';
 import Icon from '@/Components/Storefront/Icon.vue';
 import { useAddedToCart } from '@/Composables/useAddedToCart';
+import { useContentLang } from '@/Composables/useContentLang';
 import { useTrans } from '@/Composables/useTrans';
 import type { ProductCard } from '@/types';
 
@@ -11,6 +12,7 @@ import type { ProductCard } from '@/types';
  * His `.selk-card` (spec 3.5): whole photo (3:4, contained, on ground), category label, two-line name, price,
  * full-width ink button. `dense` tightens the photo padding on listings; `hideCategory` drops the label on a
  * category page (every card would repeat the H1). Buttons line up across a row (card is h-full flex).
+ * While adding, the button stays focusable (aria-disabled, repeat clicks ignored) so keyboard focus is not lost.
  */
 const props = withDefaults(defineProps<{ product: ProductCard; priority?: boolean; dense?: boolean; hideCategory?: boolean }>(), {
     priority: false,
@@ -19,6 +21,7 @@ const props = withDefaults(defineProps<{ product: ProductCard; priority?: boolea
 });
 const { t } = useTrans();
 const added = useAddedToCart();
+const langOf = useContentLang();
 const adding = ref(false);
 const justAdded = ref(false);
 let addedTimer: number | undefined;
@@ -52,7 +55,10 @@ const soldOut = computed(() => !props.product.in_stock);
 
 <template>
     <article
-        class="group flex h-full w-full flex-col rounded-[14px] border border-line bg-surface p-2 transition duration-250 ease-selk hover:-translate-y-1 hover:border-copper/35 hover:shadow-lift md:rounded-card md:p-2.5"
+        :class="[
+            'group flex h-full w-full flex-col rounded-[14px] border border-line bg-surface p-2 transition duration-250 ease-selk hover:-translate-y-1 hover:border-copper/35 hover:shadow-lift md:rounded-card',
+            !dense && 'md:p-2.5',
+        ]"
     >
         <Link :href="product.url" class="relative block aspect-[3/4] overflow-hidden rounded-media bg-ground" tabindex="-1" aria-hidden="true">
             <ResponsiveImage
@@ -81,7 +87,7 @@ const soldOut = computed(() => !props.product.in_stock);
         <div class="flex flex-1 flex-col gap-1.5 px-1.5 pt-3 pb-1.5">
             <p v-if="!hideCategory && product.category" class="truncate text-caption font-medium text-copper-deep">{{ product.category }}</p>
             <h3 :class="['line-clamp-2 min-h-[3em] text-sm leading-[1.5] font-bold md:text-base', soldOut ? 'text-muted' : 'text-ink']">
-                <Link :href="product.url" class="transition-colors hover:text-copper-deep">{{ product.name }}</Link>
+                <Link :href="product.url" :lang="langOf(product.content_locale)" class="transition-colors hover:text-copper-deep">{{ product.name }}</Link>
             </h3>
             <p class="mt-auto flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
                 <del v-if="product.regular_price" class="text-caption text-muted" dir="ltr">{{ product.regular_price }}</del>
@@ -95,8 +101,8 @@ const soldOut = computed(() => !props.product.in_stock);
             <button
                 v-else-if="product.default_variant_id"
                 type="button"
-                :class="['btn h-11 w-full px-3 text-sm font-medium text-white', justAdded ? 'bg-copper-deep' : 'bg-ink hover:bg-copper-deep']"
-                :disabled="adding"
+                :class="['btn h-11 w-full px-3 text-sm font-medium text-white aria-disabled:cursor-progress', justAdded ? 'bg-copper-deep' : 'bg-ink hover:bg-copper-deep']"
+                :aria-disabled="adding || undefined"
                 :aria-busy="adding"
                 :aria-label="`${t('storefront.add_to_cart')}: ${product.name}`"
                 @click="quickAdd"

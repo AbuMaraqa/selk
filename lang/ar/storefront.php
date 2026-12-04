@@ -96,7 +96,6 @@ return [
     'description' => 'الوصف',
     'additional_info' => 'معلومات إضافية',
     'related_products' => 'منتجات ذات صلة',
-    'no_related' => 'لا توجد منتجات ذات صلة حالياً.',
     'you_save' => 'وفّر :amount',
     'offer_ends_in' => 'ينتهي العرض خلال',
     'days_short' => ' يوم ',

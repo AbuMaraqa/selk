@@ -39,7 +39,7 @@ useGsap(root, ({ gsap }) => {
         <div class="hero-scrim absolute inset-0 -z-10" aria-hidden="true" />
 
         <div class="container-store grid py-9 md:py-11 lg:py-14 ltr:justify-items-start rtl:justify-items-end">
-            <div class="w-full max-w-[34rem] text-start">
+            <div class="w-full text-start md:max-w-[50%] lg:max-w-[34rem]">
                 <span data-hero-rule class="block h-1 w-14 rounded-full bg-copper ltr:origin-left rtl:origin-right" aria-hidden="true" />
                 <h1 data-hero-fade class="mt-5 text-display text-ink">{{ title }}</h1>
                 <p v-if="subtitle" data-hero-fade class="mt-4 max-w-[30rem] text-lg text-muted">{{ subtitle }}</p>

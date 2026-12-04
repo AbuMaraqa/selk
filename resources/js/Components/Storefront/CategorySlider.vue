@@ -28,7 +28,7 @@ const rail = ref<InstanceType<typeof ScrollRail> | null>(null);
             <div
                 v-for="category in categories"
                 :key="category.id"
-                class="w-[42%] shrink-0 snap-start pt-1 sm:w-[31%] md:w-[23.5%] lg:w-[18.6%] xl:w-[15.4%]"
+                class="w-[42%] shrink-0 snap-start pt-1 sm:w-[calc((100%_-_1.75rem)/3)] md:w-[calc((100%_-_3.75rem)/4)] lg:w-[calc((100%_-_5rem)/5)] xl:w-[calc((100%_-_6.25rem)/6)]"
             >
                 <CategoryTile :category="category" :current="currentUrl === category.url" />
             </div>

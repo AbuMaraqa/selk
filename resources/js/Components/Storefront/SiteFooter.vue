@@ -33,10 +33,10 @@ const link = 'text-on-ink transition-colors hover:text-copper-soft';
 </script>
 
 <template>
-    <footer class="bg-ink text-[.9375rem] leading-[1.9] text-on-ink">
+    <footer class="bg-ink text-sm leading-[1.9] text-on-ink">
         <div class="container-store grid grid-cols-2 gap-x-5 gap-y-8 pt-16 pb-12 md:gap-x-12 md:gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
             <div class="col-span-full lg:col-span-1">
-                <Link :href="route('storefront.home')" class="inline-flex items-center gap-2.5 text-[1.75rem] leading-none font-bold text-white">
+                <Link :href="route('storefront.home')" class="inline-flex items-center gap-2.5 text-section leading-none text-white">
                     <SelkRose class="h-8 w-auto text-copper-soft" />
                     {{ site.name }}
                 </Link>
@@ -82,7 +82,8 @@ const link = 'text-on-ink transition-colors hover:text-copper-soft';
         </div>
 
         <div class="border-t border-white/7 bg-ink-deep">
-            <p class="container-store py-4 text-center text-caption text-on-ink-faint md:text-start">
+            <!-- Extra room so the fixed WhatsApp button (start-5, bottom-5) never covers the copyright line. -->
+            <p class="container-store pt-4 pb-24 text-center text-caption text-on-ink-faint md:pb-4 md:ps-24 md:text-start">
                 © {{ year }} {{ site.name }}<template v-if="site.tagline"> — {{ site.tagline }}</template>. {{ t('storefront.rights') }}
             </p>
         </div>

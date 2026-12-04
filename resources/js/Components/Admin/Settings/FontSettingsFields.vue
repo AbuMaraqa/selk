@@ -150,7 +150,7 @@ const previewStyle = computed(() => (previewFamily.value ? { fontFamily: `'${pre
             <div v-else :style="previewStyle" class="space-y-1 text-mono">
                 <p class="text-2xl font-bold">{{ t('admin.font_preview_title') }}</p>
                 <p class="text-base font-medium">{{ t('admin.font_preview_text') }}</p>
-                <p class="text-sm" dir="ltr">Selk · 0123456789 · ₪ 8.00</p>
+                <p class="text-sm" dir="ltr">سلك · 0123456789 · ₪ 8.00</p>
             </div>
         </div>
     </div>

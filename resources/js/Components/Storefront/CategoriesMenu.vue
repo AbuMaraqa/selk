@@ -30,6 +30,11 @@ function close(refocus = false): void {
 }
 
 onClickOutside(root, () => close());
+/** Tabbing out of the button + panel closes the menu (keyboard users never get a stranded open panel). */
+function onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && !root.value?.contains(next)) close();
+}
 const off = router.on('start', () => close());
 onBeforeUnmount(() => {
     off();
@@ -41,7 +46,7 @@ const isCurrent = (url: string) => path(url) === path(page.url);
 </script>
 
 <template>
-    <div ref="root" class="relative" @mouseenter="hover(true)" @mouseleave="hover(false)" @keydown.esc="close(true)">
+    <div ref="root" class="relative" @mouseenter="hover(true)" @mouseleave="hover(false)" @keydown.esc="close(true)" @focusout="onFocusOut">
         <button
             ref="button"
             type="button"

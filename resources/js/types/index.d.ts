@@ -95,6 +95,8 @@ export interface ProductCard {
     in_stock: boolean;
     default_variant_id: number | null;
     category: string | null;
+    /** Language the name is shown in ("ar" on /he when the Hebrew translation is missing). */
+    content_locale?: string;
 }
 
 export interface NavCategory {
@@ -109,6 +111,7 @@ export interface CategoryCard {
     url: string;
     image: Image | null;
     products_count?: number;
+    content_locale?: string;
 }
 
 declare global {

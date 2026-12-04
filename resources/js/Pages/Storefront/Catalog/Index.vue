@@ -7,6 +7,7 @@ import PageHeader from '@/Components/Storefront/PageHeader.vue';
 import Pagination from '@/Components/Storefront/Pagination.vue';
 import ProductGrid from '@/Components/Storefront/ProductGrid.vue';
 import SelkRose from '@/Components/Storefront/SelkRose.vue';
+import { useContentLang } from '@/Composables/useContentLang';
 import { useTrans } from '@/Composables/useTrans';
 import type { CategoryCard, Paginated, PaginationLink, ProductCard } from '@/types';
 import { filtersToQuery, type CatalogFacets, type CatalogFilterState } from '@/types/catalog';
@@ -26,6 +27,9 @@ const props = defineProps<{
 }>();
 
 const { t } = useTrans();
+const langOf = useContentLang();
+/** The current category's text language, taken from its facet entry (the `category` prop carries none). */
+const categoryLang = computed(() => langOf(props.facets.categories.find((c) => c.url === props.category?.url)?.content_locale));
 const loading = ref(false);
 const offStart = router.on('start', () => (loading.value = true));
 const offFinish = router.on('finish', () => (loading.value = false));
@@ -37,7 +41,7 @@ onBeforeUnmount(() => {
 const baseUrl = computed(() => props.brand?.url ?? props.category?.url ?? route('storefront.shop'));
 const title = computed(() => props.brand?.name ?? props.category?.name ?? (props.filters.q ? t('storefront.results_for', { q: props.filters.q }) : t('storefront.shop')));
 const crumbs = computed(() => (props.category || props.brand || props.filters.q ? [{ name: t('storefront.shop'), url: route('storefront.shop') }, { name: title.value }] : [{ name: title.value }]));
-const categories = computed<CategoryCard[]>(() => props.facets.categories.map((c) => ({ id: c.id, name: c.name, url: c.url, image: c.image, products_count: c.count })));
+const categories = computed<CategoryCard[]>(() => props.facets.categories.map((c) => ({ id: c.id, name: c.name, url: c.url, image: c.image, products_count: c.count, content_locale: c.content_locale })));
 const empty = computed(() => props.products.data.length === 0);
 
 function apply(changes: Partial<CatalogFilterState>): void {
@@ -47,16 +51,16 @@ function apply(changes: Partial<CatalogFilterState>): void {
 
 <template>
     <div>
-        <PageHeader :title="title" :description="category?.description ?? brand?.description ?? null" :crumbs="crumbs" />
+        <PageHeader :title="title" :description="category?.description ?? brand?.description ?? null" :crumbs="crumbs" :content-lang="categoryLang" />
 
         <div class="container-store">
             <div v-if="categories.length && !(filters.q && empty)" class="mt-7">
                 <CategorySlider :title="t('storefront.shop_by_category')" :categories="categories" :current-url="category?.url ?? null" as="h2" />
             </div>
 
-            <div class="mt-10 mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div v-if="!empty || filters.q || filters.sale" class="mt-10 mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <p class="text-sm text-muted" role="status">
+                    <p v-if="!empty" class="text-sm text-muted" role="status">
                         {{ t('storefront.showing_results', { from: products.meta.from ?? 0, to: products.meta.to ?? 0, total: products.meta.total }) }}
                     </p>
                     <button v-if="filters.q" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-full bg-ground px-3.5 text-sm text-ink hover:text-copper-deep" :aria-label="t('storefront.clear_search', { q: filters.q })" @click="apply({ q: null })">
@@ -92,7 +96,7 @@ function apply(changes: Partial<CatalogFilterState>): void {
                     <p class="mt-2 text-muted">{{ t('storefront.no_results_hint') }}</p>
                     <p v-if="categories.length" class="mt-8 text-sm font-bold text-muted">{{ t('storefront.maybe_looking_for') }}</p>
                     <div v-if="categories.length" class="mt-3 flex max-w-2xl flex-wrap justify-center gap-2">
-                        <Link v-for="c in categories" :key="c.id" :href="c.url" class="chip">{{ c.name }}</Link>
+                        <Link v-for="c in categories" :key="c.id" :href="c.url" :lang="langOf(c.content_locale)" class="chip">{{ c.name }}</Link>
                     </div>
                 </template>
                 <template v-else>

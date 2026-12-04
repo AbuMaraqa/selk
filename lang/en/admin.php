@@ -290,7 +290,7 @@ return [
     'font_invalid_file' => 'This file is not a valid font (WOFF2, WOFF, TTF or OTF).',
     'font_regular_required' => 'Upload the regular (400) file of the custom font first.',
     'font_preview' => 'Preview',
-    'font_preview_title' => 'Selk: hand-woven wire art',
+    'font_preview_title' => 'سلك: hand-woven wire art',
     'font_preview_text' => 'Chenille wire, ribbons, wrapping paper and florist tools.',
     'font_locales' => 'Site languages that use this font',
     'font_locales_help' => 'Unchecked languages keep Tajawal. An Arabic typeface belongs on the Arabic version only.',

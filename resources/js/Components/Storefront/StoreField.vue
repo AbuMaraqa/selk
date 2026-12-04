@@ -1,7 +1,8 @@
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false });
 
-/** Labelled form field (spec 3.8): his 10px-radius input, copper focus ring, inline error tied by aria-describedby. */
+/** Labelled form field (spec 3.8): his 10px-radius input, copper focus ring; when invalid the `field` utility keeps a
+ *  danger border and ring (aria-invalid), and the message is tied by aria-describedby. */
 const model = defineModel<string | null>({ required: true });
 defineProps<{ id: string; label: string; error?: string; textarea?: boolean; required?: boolean; class?: string }>();
 </script>
@@ -19,7 +20,7 @@ defineProps<{ id: string; label: string; error?: string; textarea?: boolean; req
             v-bind="$attrs"
             :aria-invalid="!!error"
             :aria-describedby="error ? `${id}-error` : undefined"
-            :class="['field h-auto min-h-28 py-3', error && 'border-danger']"
+            class="field h-auto min-h-28 py-3"
         />
         <input
             v-else
@@ -29,7 +30,7 @@ defineProps<{ id: string; label: string; error?: string; textarea?: boolean; req
             :required="required"
             :aria-invalid="!!error"
             :aria-describedby="error ? `${id}-error` : undefined"
-            :class="['field', error && 'border-danger']"
+            class="field"
         />
         <p v-if="error" :id="`${id}-error`" class="mt-1.5 text-sm text-danger">{{ error }}</p>
     </div>

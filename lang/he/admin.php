@@ -290,7 +290,7 @@ return [
     'font_invalid_file' => 'הקובץ אינו גופן תקין (WOFF2,‏ WOFF,‏ TTF או OTF).',
     'font_regular_required' => 'העלו קודם את קובץ המשקל הרגיל (400) של הגופן.',
     'font_preview' => 'תצוגה מקדימה',
-    'font_preview_title' => 'סלק: יצירות אמנות שזורות ביד מתיל',
+    'font_preview_title' => 'سلك: יצירות אמנות שזורות ביד מתיל',
     'font_preview_text' => 'חוטי שניל, סרטים, ניירות עטיפה וכלים לסידור פרחים.',
     'font_locales' => 'שפות האתר שבהן מופיע הגופן',
     'font_locales_help' => 'שפות שלא סומנו נשארות עם Tajawal. גופן ערבי מתאים לגרסה הערבית בלבד.',

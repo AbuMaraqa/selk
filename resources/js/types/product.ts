@@ -30,11 +30,13 @@ export interface ProductAttributeDetail {
 export interface ProductDetail {
     id: number;
     name: string;
+    /** Language of the name/descriptions actually shown ("ar" on /he when Hebrew is missing). */
+    content_locale?: string;
     short_description: string | null;
     description: string | null;
     is_variable: boolean;
     brand: { name: string } | null;
-    category: { name: string; url: string } | null;
+    category: { name: string; url: string; content_locale?: string } | null;
     images: Image[];
     attributes: ProductAttributeDetail[];
     variants: ProductVariantDetail[];

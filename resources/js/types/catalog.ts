@@ -11,7 +11,7 @@ export interface CatalogFilterState {
 }
 
 export interface CatalogFacets {
-    categories: { id: number; name: string; url: string; count: number; image: Image | null }[];
+    categories: { id: number; name: string; url: string; count: number; image: Image | null; content_locale?: string }[];
     brands: { id: number; name: string; count: number }[];
 }
 

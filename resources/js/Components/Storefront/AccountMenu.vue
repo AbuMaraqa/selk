@@ -17,6 +17,10 @@ const button = ref<HTMLButtonElement | null>(null);
 onClickOutside(root, () => (open.value = false));
 const off = router.on('start', () => (open.value = false));
 onBeforeUnmount(off);
+function onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && !root.value?.contains(next)) open.value = false;
+}
 
 function escape(): void {
     open.value = false;
@@ -27,7 +31,7 @@ const item = 'block rounded-control px-3.5 py-2.5 text-sm text-ink hover:bg-grou
 </script>
 
 <template>
-    <div ref="root" class="relative" @keydown.esc="escape">
+    <div ref="root" class="relative" @keydown.esc="escape" @focusout="onFocusOut">
         <button
             ref="button"
             type="button"

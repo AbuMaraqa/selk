@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import ResponsiveImage from '@/Components/Common/ResponsiveImage.vue';
 import SelkRose from '@/Components/Storefront/SelkRose.vue';
+import { useContentLang } from '@/Composables/useContentLang';
 import { useTrans } from '@/Composables/useTrans';
 import type { CategoryCard } from '@/types';
 
@@ -12,6 +13,7 @@ withDefaults(defineProps<{ category: CategoryCard; current?: boolean; showCount?
     sizes: '(min-width: 1280px) 190px, (min-width: 1024px) 185px, (min-width: 768px) 23vw, (min-width: 640px) 31vw, 42vw',
 });
 const { t } = useTrans();
+const langOf = useContentLang();
 </script>
 
 <template>
@@ -35,7 +37,10 @@ const { t } = useTrans();
                 class="h-auto w-[42%] text-copper opacity-55 transition duration-400 ease-selk group-hover:-rotate-12 group-hover:scale-106 group-hover:opacity-95"
             />
         </span>
-        <span :class="['mt-3 line-clamp-2 block text-center text-base font-bold transition-colors group-hover:text-copper-deep', current ? 'text-copper-deep' : 'text-ink']">
+        <span
+            :lang="langOf(category.content_locale)"
+            :class="['mt-3 line-clamp-2 block text-center text-base font-bold transition-colors group-hover:text-copper-deep', current ? 'text-copper-deep' : 'text-ink']"
+        >
             {{ category.name }}
         </span>
         <span v-if="showCount && category.products_count" class="mt-0.5 block text-center text-caption text-muted">

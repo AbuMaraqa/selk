@@ -62,11 +62,6 @@
     }
     body {
         @apply bg-surface text-ink antialiased;
-        font-size: 1rem;
-    }
-    :lang(ar) body,
-    :lang(he) body {
-        line-height: 1.7;
     }
     h1,
     h2,
@@ -87,6 +82,16 @@
     :lang(he) * {
         letter-spacing: 0 !important;
     }
+}
+
+/* Storefront body: his 16px / 1.7. Unlayered on purpose: theme.css carries an unlayered admin body rule
+   (17px / 1.75) that would otherwise beat anything inside @layer base. */
+body {
+    font-size: 1rem;
+}
+:lang(ar) body,
+:lang(he) body {
+    line-height: 1.7;
 }
 
 /* Design-system primitives as Tailwind 4 utilities (composable, variant-aware). */
@@ -116,7 +121,7 @@
     @apply btn-secondary;
 }
 @utility field {
-    @apply block h-12 w-full rounded-control border border-line bg-surface px-4 text-base text-ink placeholder:text-muted/70 focus:border-copper focus:ring-3 focus:ring-copper/16 focus:outline-none;
+    @apply block h-12 w-full rounded-control border border-line bg-surface px-4 text-base text-ink placeholder:text-muted/70 focus:border-copper focus:ring-3 focus:ring-copper/16 focus:outline-none aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/16;
 }
 @utility chip {
     @apply inline-flex h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors duration-200 hover:border-copper hover:text-copper-deep;

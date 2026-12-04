@@ -38,12 +38,12 @@ const initial = computed(() => (page.props.site?.name ?? '').trim().charAt(0));
             ref="badge"
             role="status"
             :class="[
-                'flex items-center gap-2.5 rounded-full py-1.5 pe-4 text-sm font-semibold shadow-lg ring-1',
+                'flex items-center gap-2.5 rounded-full py-1.5 pe-4 text-sm font-medium ring-1',
                 tone === 'admin' ? 'ps-4' : 'ps-1.5',
                 tone === 'admin' ? 'bg-background text-foreground ring-border' : 'bg-surface text-ink ring-line',
             ]"
         >
-        <span v-if="tone !== 'admin'" class="page-loader-mark relative flex size-8 items-center justify-center overflow-hidden rounded-full">
+        <span v-if="tone !== 'admin'" class="page-loader-mark relative flex size-8 items-center justify-center overflow-hidden rounded-full" aria-hidden="true">
             <span class="text-sm font-bold text-copper-deep">{{ initial }}</span>
         </span>
         <span>{{ t('common.loading') }}</span>

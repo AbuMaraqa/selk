@@ -97,3 +97,35 @@ Not checked: 768px screenshots (only 360 and 1280 were captured), and a manual s
 5. `documentation/ui-ux-system.md` still describes the Ovalete "soft pâtisserie" direction. That is a documentation task (the coordinator's post-close list).
 6. The screenshots (≈17 MB) are left uncommitted in the workspace to keep the repository light. The coordinator's planning docs (`brief.md`, `decisions.md`, `design-spec.md`, `staffing-plan.md`) were untracked before this step and are still uncommitted; the only change I made to them is the dated "## Deviations" section in `design-spec.md`.
 7. Independent audit (design-quality-auditor) is still required before "done", per design governance.
+
+## 7. Fix round (2026-12-03, after design-audit.md and the coordinator/CEO rulings in decisions.md)
+
+| Audit item | Fix | Evidence (`screens/fix/`, `_fix-log.txt`) |
+|---|---|---|
+| M1 body 17px / 1.75 | The storefront body rule (16px, lh 1.7) is now unlayered in `storefront.css`, so the unlayered admin rule in `theme.css` no longer wins. The admin is untouched. | Computed body on /ar/about: `16px / 27.2px` (= 1.7). |
+| M2 ragged last row | `ProductGrid` is 2 / 3 / 4 columns, never 5 (ruling: his `columns-4`). | Listing at 1280 (ar, he): 4 columns, 24 cards = 6 full rows. `*-1280-listing-floral-wire.png` |
+| M3 focus lost while adding | Card, buy-box and sticky-bar buttons use `aria-disabled` + `aria-busy` while adding (native `disabled` only when not purchasable); repeat clicks are ignored. | Keyboard Enter on a card button and on the product buy button: focus is on the same button while adding and after. `ar-1280-card-add-focus.png`, `ar-1280-product-add-focus.png` |
+| M4 Hebrew brand | "سلك" replaces "סלק" in `lang/he/storefront.php` (whatsapp_message_general, about_lead) and `lang/he/admin.php` (font_preview_title). Per the CEO ("Arabic in every locale"), the Latin "Selk" in `lang/en/storefront.php`, `lang/en/admin.php` and the `FontSettingsFields.vue` sample is replaced too. The settings migrations (site name/SEO) are backend files, so I did not touch them. | `grep "סלק" lang resources` → no matches. |
+| m1 hero at 768–1023 | Text block `md:max-w-[50%] lg:max-w-[34rem]`. | Measured right edge ≤ 50% of the width at 768/900/1023/1280 (ar, he). `*-768-hero.png` (see the note on missing images below). |
+| m2 phone rail button wraps | Phone product slides are 62% (his `selk-storefront.css` mobile value). | Rail card button at 360: 44px tall (one line). `ar-360-home.png` |
+| m3 sliced card at the edge | From sm up the rail track is exactly the container width and the slides are sized with gap-aware `calc()`: categories 3 / 4 / 5 / 6, products 3 / 3 / 4. Arrows scroll one full view. Phones keep his deliberate partial-slide peek (2.2 categories, 62% products). | "0 sliced" for every rail at 1280 and 768, ar and he. `*-1280-home-rails.png` |
+| m4 "عرض 0–0 من أصل 0" | The count, sort and empty toolbar are hidden when there are no results. | `ar-1280-empty-category-wrapping-paper.png`, `ar-1280-empty-search.png` (no count shown). |
+| m5 empty related section | The section is hidden once the deferred prop resolves empty; the `no_related` string was removed. | n/a on current data (every product has related items). |
+| D-FE8 → show 4 related | The page shows at most 4 (`slice(0, 4)`); the backend still sends 8. | 4 related cards. `ar-1280-product-related.png` |
+| m6 menu stays open on focusout | CategoriesMenu (and AccountMenu) close when focus leaves the button + panel. | Code: `onFocusOut` in both. |
+| m7 invalid field focus | The `field` utility keeps a danger border and ring when `aria-invalid="true"`, focused or not; StoreField no longer adds its own border class. | Checkout submitted empty: focus is on `#customer_name`, border `rgb(180, 35, 24)` (danger). `ar-1280-checkout-error-focus.png` |
+| m8 float covers © | The copyright strip gets `pb-24` on phones and `md:ps-24`. | Text-range measurement: clear at 1280 and 360. `*-footer-whatsapp.png` |
+| m9 font sizes | The footer uses `text-sm` body and the `text-section` brand size (instead of the 15px / 28px one-offs). | — |
+| m10 price format | Unchanged (ruling). | — |
+| m11 loader badge | Ring only (no `shadow-lg`), `font-medium`, the initial is `aria-hidden`. | — |
+| m12 dense padding | Dense listing cards keep `p-2` at every width. | Listing captures. |
+| m13 `lang="ar"` on fallback text | Uses the backend's new `content_locale` (ProductCard, CategoryCard, ProductDetail + its category, listing facets) through `Composables/useContentLang.ts`. It marks product titles (cards and H1), descriptions, the product category link, category tile names and chips, and the category page H1 and description (via the facet entry). The Hebrew UI chrome stays unmarked; /ar marks nothing. The prop is optional in the types, so the frontend also works without it. | /he: H1, description, category link, card titles and tile names carry `lang=ar`; the breadcrumb "דף הבית" has none; /ar card titles have none. |
+| m14 | Product page `md:grid-cols-2` (sticky from md); the 404 WhatsApp action is now `btn-secondary` with a green icon. | 768 product columns `348px 348px`. `ar-768-product.png`, `ar-1280-404.png` |
+
+Gates right before the commit (on top of the backend's 79e3d8e): `npx vue-tsc --noEmit` exit 0; `npm run build` "✓ built in 4.79s"; `php artisan test --parallel` **292 passed (2113 assertions)** (this includes the backend's new tests); `vendor/bin/pint --test` passed. The test run no longer rewrites `public/favicon.ico` (fixed by the backend).
+
+Notes:
+- **Local DB state during the screenshots:** the backend re-seeded the shared SQLite. `GeneralSettings.logo_path` / `favicon_path` and `HomeSettings.hero_image` are now empty (`woo:import-home-assets` has not been re-run), so the fix-round captures show the text logo fallback and a hero without its photo. That is data, not code. I did not re-import assets into the DB the backend is working on. The hero rule (m1) was verified by measurement instead.
+- The rail "peek" on phones is kept on purpose (his mobile design, spec 1.1); the ruling's "no sliced card" is applied from sm up, where his site shows whole cards.
+- `/brands` now 404s while no brand has products (backend). The storefront has no link to it: the header "About ▾ → Brands" entry and the mobile-menu Brands row were removed in round 1, and the footer never linked it. `Pages/Storefront/Brands/Index.vue` stays only for the route.
+- The commit contains only my files, staged by explicit path after the backend committed 79e3d8e. The shared index was clean at that point.

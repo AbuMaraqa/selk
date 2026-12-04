@@ -38,8 +38,8 @@ useRoseDraw(root, 0.9);
         <div class="mt-6 flex flex-wrap justify-center gap-3">
             <Link :href="route('storefront.home')" class="btn-primary h-12 px-6">{{ t('common.home') }}</Link>
             <Link :href="route('storefront.shop')" class="btn-secondary h-12 px-6">{{ t('storefront.shop') }}</Link>
-            <a v-if="whatsapp" :href="`https://wa.me/${whatsapp}`" target="_blank" rel="noopener" class="btn-whatsapp h-12 px-6">
-                <SocialIcon name="whatsapp" class="size-5" />
+            <a v-if="whatsapp" :href="`https://wa.me/${whatsapp}`" target="_blank" rel="noopener" class="btn-secondary h-12 px-6">
+                <SocialIcon name="whatsapp" class="size-5 text-whatsapp-dark" />
                 {{ t('storefront.whatsapp_us') }}
             </a>
         </div>

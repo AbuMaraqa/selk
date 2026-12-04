@@ -95,7 +95,6 @@ return [
     'description' => 'Description',
     'additional_info' => 'Additional information',
     'related_products' => 'Related products',
-    'no_related' => 'No related products right now.',
     'you_save' => 'You save :amount',
     'offer_ends_in' => 'Offer ends in',
     'days_short' => 'd ',
@@ -116,7 +115,7 @@ return [
     // WhatsApp and contact
     'whatsapp_us' => 'Message us on WhatsApp',
     'whatsapp_float' => 'Contact us on WhatsApp',
-    'whatsapp_message_general' => 'Hello, I would like to ask about Selk\'s products.',
+    'whatsapp_message_general' => 'Hello, I would like to ask about the products of سلك.',
     'call_us' => 'Call us',
     'contact_intro' => 'Have an idea you want made? Or a question about a piece, a size or a delivery date? Write to us; we usually reply within one working day.',
     'contact_custom_title' => 'Custom orders',
@@ -143,7 +142,7 @@ return [
 
     // About
     'about_title' => 'One wire, and nothing else',
-    'about_lead' => '“Selk” is a small workshop that makes art pieces by bending metal wire by hand. Bonsai trees, roses and pieces made to your idea — all of them start with a spool of wire and end as a shape.',
+    'about_lead' => '“سلك” is a small workshop that makes art pieces by bending metal wire by hand. Bonsai trees, roses and pieces made to your idea — all of them start with a spool of wire and end as a shape.',
     'rose_alt' => 'A rose woven by hand from wire',
     'about_craft_title' => 'No moulds. No machines.',
     'about_craft_p1' => 'Every piece starts with a spool of wire and ends as a shape. There is no mould to pour metal into and no machine that repeats the design — the shape comes straight from the hand, turn after turn.',

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,9 +13,8 @@ class DatabaseSeeder extends Seeder
 
         $email = (string) env('ADMIN_EMAIL', 'admin@selk.test');
 
-        // Local/dev: fixed easy password (ADMIN_PASSWORD or 123456789).
-        // Production: ADMIN_PASSWORD must be set, otherwise a random one is generated — never a weak default.
-        $password = (string) (env('ADMIN_PASSWORD') ?: (app()->isProduction() ? Str::password(16) : '123456789'));
+        // Owner's decision (2026-12-09): ADMIN_PASSWORD if set, otherwise 123456789 in every environment.
+        $password = (string) (env('ADMIN_PASSWORD') ?: '123456789');
 
         // updateOrCreate: re-running the seeder also resets the existing admin's password.
         // The model's `hashed` cast hashes the plain password.

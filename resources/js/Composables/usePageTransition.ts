@@ -21,6 +21,7 @@ export function usePageTransition(bar: Ref<HTMLElement | null>, badge: Ref<HTMLE
     let gsap: typeof Gsap | null = null;
     let active = false;
     let pageVisit = false;
+    let pageEntered = false; // the new page's fade-in started (it owns the content's opacity from then on)
     let showTimer: number | undefined;
     let badgeTimer: number | undefined;
     let crawl: gsap.core.Timeline | null = null;
@@ -31,6 +32,7 @@ export function usePageTransition(bar: Ref<HTMLElement | null>, badge: Ref<HTMLE
         finishNow();
         active = true;
         pageVisit = visit.method === 'get' && visit.preserveState !== true;
+        pageEntered = false;
         showTimer = window.setTimeout(show, 120);
     }
 
@@ -45,7 +47,7 @@ export function usePageTransition(bar: Ref<HTMLElement | null>, badge: Ref<HTMLE
                 .to(bar.value, { scaleX: 0.4, duration: 0.45, ease: 'power2.out' })
                 .to(bar.value, { scaleX: 0.92, duration: 9, ease: 'power1.out' });
         }
-        if (!pageVisit) return;
+        if (!pageVisit || pageEntered) return;
         const main = content();
         if (main) {
             main.setAttribute('aria-busy', 'true');
@@ -64,6 +66,7 @@ export function usePageTransition(bar: Ref<HTMLElement | null>, badge: Ref<HTMLE
         if (!active || !pageVisit || !gsap) return;
         const main = content();
         if (!main) return;
+        pageEntered = true;
         gsap.killTweensOf(main);
         if (reducedMotion()) gsap.set(main, { clearProps: 'opacity' });
         else gsap.fromTo(main, { opacity: 0, y: rise }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'opacity,transform' });
@@ -80,7 +83,12 @@ export function usePageTransition(bar: Ref<HTMLElement | null>, badge: Ref<HTMLE
         main?.removeAttribute('aria-busy');
         if (!gsap) return;
         const g = gsap;
-        if (pageVisit && main && !g.isTweening(main)) g.to(main, { opacity: 1, duration: 0.2, clearProps: 'opacity' }); // cancelled / errors: undim
+        // No fade-in ran (same-URL visit such as the logo on the home page, cancelled visit, error): undim now, even
+        // while the dim tween is still running — otherwise the content stays at `dim` opacity (the "white veil").
+        if (pageVisit && main && !pageEntered) {
+            g.killTweensOf(main);
+            g.to(main, { opacity: 1, duration: 0.2, clearProps: 'opacity' });
+        }
         if (bar.value && g.getProperty(bar.value, 'opacity') !== 0) {
             g.timeline()
                 .to(bar.value, { scaleX: 1, duration: 0.2, ease: 'power2.in' })
